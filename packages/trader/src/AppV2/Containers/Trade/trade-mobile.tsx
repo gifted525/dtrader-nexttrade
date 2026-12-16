@@ -16,13 +16,12 @@ import TradeErrorSnackbar from 'AppV2/Components/TradeErrorSnackbar';
 import { TradeParametersContainer } from 'AppV2/Components/TradeParameters';
 import useContractsFor from 'AppV2/Hooks/useContractsFor';
 import useDefaultSymbol from 'AppV2/Hooks/useDefaultSymbol';
+import { isDigitTradeType } from 'AppV2/Utils/digits';
 import { getChartHeight } from 'AppV2/Utils/layout-utils';
 import { getDisplayedContractTypes } from 'AppV2/Utils/trade-types-utils';
-import { isDigitTradeType } from 'AppV2/Utils/digits';
 import { useTraderStore } from 'Stores/useTraderStores';
 
-import { TradeChart } from '../Chart';
-
+import ChartViewSwitcher from './chart-view-switcher';
 import TradeTypes from './trade-types';
 
 const Trade = observer(() => {
@@ -138,7 +137,7 @@ const Trade = observer(() => {
                                 }}
                                 ref={chart_ref}
                             >
-                                <TradeChart />
+                                <ChartViewSwitcher />
                             </section>
                         </div>
                         {is_accumulator && <AccumulatorStats />}

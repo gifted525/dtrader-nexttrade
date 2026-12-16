@@ -11,6 +11,12 @@ import type {
     CancelAContractResponse as BaseCancelAContractResponse,
     ContractsForSymbolRequest as BaseContractsForSymbolRequest,
     ContractsForSymbolResponse as BaseContractsForSymbolResponse,
+    CopyTradingListRequest as BaseCopyTradingListRequest,
+    CopyTradingListResponse as BaseCopyTradingListResponse,
+    CopyTradingStartRequest as BaseCopyTradingStartRequest,
+    CopyTradingStartResponse as BaseCopyTradingStartResponse,
+    CopyTradingStopRequest as BaseCopyTradingStopRequest,
+    CopyTradingStopResponse as BaseCopyTradingStopResponse,
     ForgetAllRequest,
     ForgetAllResponse,
     ForgetRequest,
@@ -264,7 +270,6 @@ type AuthorizeResponse = Omit<BaseAuthorizeResponse, 'authorize'> & {
         | 'linked_to'
         | 'local_currencies'
         | 'preferred_language'
-        | 'scopes'
         | 'upgradeable_landing_companies'
         | 'user_id'
     >;
@@ -354,6 +359,18 @@ type TSocketEndpoints = {
     contracts_for: {
         request: ContractsForSymbolRequest;
         response: ContractsForSymbolResponse;
+    };
+    copy_start: {
+        request: BaseCopyTradingStartRequest;
+        response: BaseCopyTradingStartResponse;
+    };
+    copy_stop: {
+        request: BaseCopyTradingStopRequest;
+        response: BaseCopyTradingStopResponse;
+    };
+    copytrading_list: {
+        request: BaseCopyTradingListRequest;
+        response: BaseCopyTradingListResponse;
     };
     contract_update: {
         request: UpdateContractRequest;

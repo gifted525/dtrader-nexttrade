@@ -1,0 +1,210 @@
+.copy-trading-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--core-spacing-400);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--core-spacing-800);
+    box-sizing: border-box;
+    background: var(--semantic-color-slate-solid-surface-frame-low);
+    color: var(--color-text-primary);
+
+    h2,
+    h3,
+    p {
+        margin: 0;
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        line-height: 1.4;
+    }
+
+    h3 {
+        font-size: 1.4rem;
+        line-height: 1.5;
+    }
+
+    p,
+    span,
+    button,
+    input {
+        font-size: 1.4rem;
+        line-height: 1.5;
+    }
+
+    &__header,
+    &__section-heading,
+    &__account,
+    &__connection {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--core-spacing-400);
+    }
+
+    &__header > div:first-child,
+    &__connection > div {
+        display: flex;
+        flex-direction: column;
+        gap: var(--core-spacing-100);
+    }
+
+    &__header p,
+    &__help,
+    &__section-heading span,
+    &__connection span {
+        color: var(--color-text-secondary);
+    }
+
+    &__account {
+        justify-content: flex-start;
+        flex-shrink: 0;
+        color: var(--color-text-secondary);
+    }
+
+    &__status-dot {
+        width: 0.8rem;
+        height: 0.8rem;
+        flex: 0 0 0.8rem;
+        border-radius: 50%;
+        background: var(--color-text-primary);
+    }
+
+    &__notice,
+    &__empty,
+    &__connection {
+        border: 1px solid var(--semantic-color-monochrome-border-normal-mid);
+        border-radius: var(--core-borderRadius-400);
+        background: var(--semantic-color-monochrome-surface-normal-lowest);
+    }
+
+    &__notice,
+    &__empty {
+        padding: var(--core-spacing-400);
+    }
+
+    &__notice,
+    &__help {
+        color: var(--color-text-secondary);
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--core-spacing-400);
+        padding-bottom: var(--core-spacing-400);
+        border-bottom: 1px solid var(--semantic-color-monochrome-border-normal-mid);
+    }
+
+    &__section-heading {
+        min-height: 2.4rem;
+    }
+
+    &__section-heading > div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--core-spacing-400);
+        width: 100%;
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--core-spacing-100);
+        font-weight: 600;
+    }
+
+    &__field input {
+        width: 100%;
+        min-height: 4rem;
+        padding: var(--core-spacing-200) var(--core-spacing-400);
+        border: 1px solid var(--semantic-color-monochrome-border-normal-mid);
+        border-radius: var(--core-borderRadius-200);
+        background: var(--semantic-color-monochrome-surface-normal-lowest);
+        color: var(--color-text-primary);
+        font-weight: 400;
+        box-sizing: border-box;
+    }
+
+    &__field input:focus-visible,
+    &__primary-button:focus-visible,
+    &__refresh-button:focus-visible,
+    &__stop-button:focus-visible {
+        outline: 2px solid var(--color-text-primary);
+        outline-offset: 2px;
+    }
+
+    &__help {
+        margin-top: calc(-1 * var(--core-spacing-300));
+    }
+
+    &__primary-button,
+    &__refresh-button,
+    &__stop-button {
+        min-height: 3.6rem;
+        padding: var(--core-spacing-200) var(--core-spacing-400);
+        border: 1px solid var(--semantic-color-monochrome-border-normal-mid);
+        border-radius: var(--core-borderRadius-200);
+        background: var(--semantic-color-monochrome-surface-normal-lowest);
+        color: var(--color-text-primary);
+        cursor: pointer;
+    }
+
+    &__primary-button {
+        font-weight: 600;
+    }
+
+    &__primary-button:disabled,
+    &__refresh-button:disabled,
+    &__stop-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    &__connections {
+        display: flex;
+        flex-direction: column;
+        gap: var(--core-spacing-400);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--core-spacing-200);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__connection {
+        padding: var(--core-spacing-400);
+    }
+
+    &__connection span {
+        font-weight: 400;
+    }
+
+    &__feedback {
+        padding: var(--core-spacing-400);
+        border: 1px solid var(--semantic-color-monochrome-border-normal-mid);
+        border-radius: var(--core-borderRadius-200);
+    }
+}
+
+@media (max-width: 700px) {
+    .copy-trading-panel {
+        padding: var(--core-spacing-400);
+
+        &__header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        &__account {
+            white-space: normal;
+        }
+    }
+}

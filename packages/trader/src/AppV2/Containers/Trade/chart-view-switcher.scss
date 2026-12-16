@@ -1,0 +1,86 @@
+.trade-chart-switcher {
+    --switcher-accent: #7651d6;
+    --switcher-foreground: #2f2350;
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    &--dark {
+        --switcher-foreground: #fff;
+    }
+
+    &__controls {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: var(--core-spacing-200);
+        min-height: 5.6rem;
+        padding: var(--core-spacing-200) var(--core-spacing-400);
+        background: var(--semantic-color-slate-solid-surface-frame-low);
+    }
+
+    &__button {
+        min-height: 4rem;
+        padding: 0 var(--core-spacing-500);
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        font: inherit;
+        font-size: 1.4rem;
+        line-height: 1.5;
+        transition:
+            background-color 160ms ease,
+            box-shadow 160ms ease,
+            color 160ms ease,
+            transform 160ms ease;
+    }
+
+    &--light &__button[aria-pressed='true'] {
+        border-color: var(--switcher-accent);
+        background: #81d8d0;
+        box-shadow:
+            0 4px 14px rgb(118 81 214 / 24%),
+            inset 0 0 0 1px rgb(255 255 255 / 46%);
+        color: var(--switcher-foreground);
+        font-weight: 650;
+        transform: translateY(-1px);
+    }
+
+    &--dark &__button[aria-pressed='true'] {
+        border-color: #aa91ff;
+        background: #7651d6;
+        box-shadow:
+            0 4px 16px rgb(118 81 214 / 42%),
+            inset 0 0 0 1px rgb(255 255 255 / 14%);
+        color: #fff;
+        font-weight: 650;
+        transform: translateY(-1px);
+    }
+
+    &__button:hover:not([aria-pressed='true']) {
+        background: var(--switcher-bubble);
+        color: var(--switcher-foreground);
+    }
+
+    &__button:focus-visible {
+        outline: 2px solid var(--switcher-accent);
+        outline-offset: 3px;
+    }
+
+    &__content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trade-chart-switcher__button {
+        transition: none;
+    }
+}

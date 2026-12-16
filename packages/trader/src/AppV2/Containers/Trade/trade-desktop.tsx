@@ -28,8 +28,7 @@ import useTabletLandscape from 'AppV2/Hooks/useTabletLandscape';
 import { getDisplayedContractTypes } from 'AppV2/Utils/trade-types-utils';
 import { useTraderStore } from 'Stores/useTraderStores';
 
-import { TradeChart } from '../Chart';
-
+import ChartViewSwitcher from './chart-view-switcher';
 import TradeTypes from './trade-types';
 
 const TradeDesktop = observer(() => {
@@ -147,7 +146,7 @@ const TradeDesktop = observer(() => {
                                 }}
                                 ref={chart_ref}
                             >
-                                <TradeChart />
+                                <ChartViewSwitcher />
                             </section>
                             {is_accumulator && <AccumulatorStats />}
                         </div>
