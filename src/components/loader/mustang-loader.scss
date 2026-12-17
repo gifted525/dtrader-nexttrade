@@ -1,0 +1,162 @@
+@use 'components/shared/styles/mixins' as *;
+
+.mustang-loader {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: var(--general-main-1);
+    color: var(--text-prominent);
+
+    &__glow {
+        position: absolute;
+        width: 28rem;
+        height: 28rem;
+        border-radius: 50%;
+        background: var(--manual-tabs-active-shadow);
+        filter: blur(3rem);
+        opacity: 0.55;
+    }
+
+    &__scene {
+        position: relative;
+        width: min(90vw, 52rem);
+        height: 15rem;
+        margin-bottom: 1.2rem;
+    }
+
+    &__road {
+        position: absolute;
+        right: 0;
+        bottom: 2.6rem;
+        left: 0;
+        height: 0.2rem;
+        background: linear-gradient(90deg, transparent, var(--brand-secondary), transparent);
+        opacity: 0.8;
+    }
+
+    &__car,
+    &__cobra {
+        position: absolute;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    &__car {
+        bottom: 3.1rem;
+        left: 8%;
+        animation: mustang-drive 2.8s ease-in-out infinite;
+    }
+
+    &__car-icon {
+        font-size: 5rem;
+        line-height: 1;
+        filter: drop-shadow(0 0.8rem 0.5rem rgb(0 0 0 / 24%));
+    }
+
+    &__car-label,
+    &__cobra-label {
+        color: var(--text-less-prominent);
+        font-size: 0.9rem;
+        font-weight: 800;
+        letter-spacing: 0.2rem;
+    }
+
+    &__cobra {
+        right: 12%;
+        bottom: 3.2rem;
+        animation: cobra-react 1.4s ease-in-out infinite;
+    }
+
+    &__cobra-hood {
+        display: inline-block;
+        font-size: 3.8rem;
+        line-height: 1;
+        filter: drop-shadow(0 0.6rem 0.4rem rgb(0 0 0 / 20%));
+    }
+
+    &__brand {
+        position: relative;
+        z-index: 1;
+        color: var(--text-prominent);
+        font-size: 2.4rem;
+        font-weight: 800;
+        letter-spacing: 0.18rem;
+
+        span {
+            color: var(--brand-secondary);
+        }
+    }
+
+    &__message {
+        position: relative;
+        z-index: 1;
+        margin: 0.8rem 0 1.4rem;
+        color: var(--text-less-prominent);
+        font-size: 1.3rem;
+    }
+
+    &__progress {
+        position: relative;
+        z-index: 1;
+        width: 12rem;
+        height: 0.3rem;
+        overflow: hidden;
+        border-radius: 1rem;
+        background: var(--general-section-1);
+
+        span {
+            display: block;
+            width: 45%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--button-primary-default);
+            animation: loader-progress 1.6s ease-in-out infinite;
+        }
+    }
+}
+
+@keyframes mustang-drive {
+    0%,
+    100% { transform: translateX(0) scale(1); }
+    50% { transform: translateX(13rem) scale(1.04); }
+}
+
+@keyframes cobra-react {
+    0%,
+    100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-0.8rem) rotate(5deg); }
+}
+
+@keyframes loader-progress {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(320%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mustang-loader__car,
+    .mustang-loader__cobra,
+    .mustang-loader__progress span {
+        animation: none;
+    }
+}
+
+@include mobile-screen {
+    .mustang-loader__scene {
+        width: 92vw;
+    }
+
+    .mustang-loader__car {
+        left: 0;
+    }
+
+    .mustang-loader__cobra {
+        right: 0;
+    }
+}

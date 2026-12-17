@@ -4,6 +4,7 @@ import './social-links.scss';
 
 type SocialLinksProps = {
     compact?: boolean;
+    dashboard?: boolean;
     onClose?: () => void;
 };
 
@@ -11,7 +12,7 @@ const platforms = [
     {
         id: 'whatsapp',
         sticker: '🟢',
-        logo: 'WA',
+        logo: '◉',
         name: 'WhatsApp',
         description: 'Besstrade Support',
         href: 'https://wa.me/447460005062?text=Hello%20Besstrade%20Support',
@@ -27,7 +28,7 @@ const platforms = [
     {
         id: 'youtube',
         sticker: '▶️',
-        logo: 'YT',
+        logo: '▶',
         name: 'YouTube',
         description: '@Mr.dollarsFX',
         href: 'https://youtube.com/@Mr.dollarsFX',
@@ -35,15 +36,18 @@ const platforms = [
     {
         id: 'trading-site',
         sticker: '🌐',
-        logo: 'NT',
+        logo: 'N',
         name: 'Trading site',
         description: 'nexttrade.site',
         href: 'https://nexttrade.site',
     },
 ];
 
-const SocialLinks = ({ compact = false, onClose }: SocialLinksProps) => (
-    <section className={`social-links${compact ? ' social-links--compact' : ''}`} aria-label='Social platforms'>
+const SocialLinks = ({ compact = false, dashboard = false, onClose }: SocialLinksProps) => (
+    <section
+        className={`social-links${compact ? ' social-links--compact' : ''}${dashboard ? ' social-links--dashboard' : ''}`}
+        aria-label='Social platforms'
+    >
         <div className='social-links__header'>
             <div>
                 <span className='social-links__eyebrow'>NEXTTRADE COMMUNITY</span>
@@ -64,11 +68,14 @@ const SocialLinks = ({ compact = false, onClose }: SocialLinksProps) => (
                     className={`social-links__card social-links__card--${platform.id}`}
                     href={platform.href}
                     key={platform.id}
+                    aria-label={platform.name}
                     rel='noopener noreferrer'
                     target='_blank'
                 >
                     <span className='social-links__sticker' aria-hidden='true'>{platform.sticker}</span>
-                    <span className='social-links__logo' aria-hidden='true'>{platform.logo}</span>
+                    <span className={`social-links__logo social-links__logo--${platform.id}`} aria-hidden='true'>
+                        {platform.logo}
+                    </span>
                     <span className='social-links__details'>
                         <strong>{platform.name}</strong>
                         <small>{platform.description}</small>
