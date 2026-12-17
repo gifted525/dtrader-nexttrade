@@ -158,6 +158,7 @@ export const load = async ({
     setLoading(true);
     // Delay execution to allow fully previewing previous strategy if users quickly switch between strategies.
     await delayExecution(100);
+    if (!DBotStore?.instance) return;
     const showInvalidStrategyError = () => {
         setLoadedLocalFile(null);
         botNotification(notification_message().invalid_xml);
@@ -222,9 +223,9 @@ export const load = async ({
 
             const is_main_workspace = workspace === window.Blockly.derivWorkspace;
             if (is_main_workspace) {
-                const { save_modal } = DBotStore.instance;
+                const save_modal = DBotStore.instance?.save_modal;
 
-                save_modal.updateBotName(file_name);
+                save_modal?.updateBotName(file_name);
                 workspace.clearUndo();
                 workspace.current_strategy_id = strategy_id || window.Blockly.utils.idGenerator.genUid();
                 await saveWorkspaceToRecent(xml, from);
@@ -477,7 +478,7 @@ export const scrollWorkspace = (workspace, scroll_amount, is_horizontal, is_chro
     let scroll_y = delta_y;
     if (is_horizontal) {
         scroll_x += is_chronological ? scroll_amount : -scroll_amount;
-        if (!DBotStore.instance.is_mobile) {
+        if (!DBotStore.instance?.is_mobile) {
             scroll_y += -20;
         }
     } else {
@@ -772,6 +773,7 @@ export const appendCollapsedProcedureBlocksFields = instance => {
 
 export const setCurrency = block_instance => {
     const currency_field = block_instance.getField('CURRENCY_LIST');
-    const { currency } = DBotStore.instance.client;
+    const currency = DBotStore.instance?.client?.currency;
+    if (!currency) return;
     currency_field?.setValue(getCurrencyDisplayCode(currency));
 };

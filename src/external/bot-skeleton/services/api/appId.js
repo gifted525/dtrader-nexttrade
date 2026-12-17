@@ -19,6 +19,13 @@ const redactWebSocketURL = url => {
     }
 };
 
+const getWebSocketErrorDetails = error => ({
+    type: error?.type || 'error',
+    message: error?.message || error?.error?.message || 'WebSocket connection failed',
+    code: error?.code ?? error?.error?.code,
+    reason: error?.reason || error?.error?.reason,
+});
+
 /**
  * Clears the singleton instance (useful for logout or forced reconnection)
  */
@@ -120,7 +127,7 @@ export const generateDerivApiInstance = async (forceNew = false) => {
 
                 console.error('[DerivAPI] WebSocket connection error', {
                     url: redactWebSocketURL(wsURL),
-                    event: error?.type || 'error',
+                    ...getWebSocketErrorDetails(error),
                 });
             });
 

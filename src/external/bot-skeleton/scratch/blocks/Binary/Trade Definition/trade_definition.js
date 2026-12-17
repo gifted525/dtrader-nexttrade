@@ -160,7 +160,7 @@ window.Blockly.Blocks.trade_definition = {
 };
 
 window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition = block => {
-    const { client } = DBotStore.instance;
+    const client = DBotStore.instance?.client;
 
     if (!client || !client.is_logged_in) {
         throw new Error(localize('Please log in'));

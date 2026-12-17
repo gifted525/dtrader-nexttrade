@@ -249,7 +249,8 @@ window.Blockly.Blocks.trade_definition_tradeoptions = {
     updateAmountLimits() {
         const { account_limits } = ApiHelpers?.instance ?? {};
         if (!account_limits) return;
-        const { currency } = DBotStore.instance.client;
+        const currency = DBotStore.instance?.client?.currency;
+        if (!currency) return;
 
         if (isAuthorizing$.getValue()) return;
         account_limits.getStakePayoutLimits(currency, undefined, this.selected_market).then(limits => {
@@ -628,7 +629,7 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_tradeopt
             'AMOUNT',
             window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC
         ) || '0';
-    const { currency } = DBotStore.instance.client;
+    const currency = DBotStore.instance?.client?.currency || 'USD';
     const duration_type = block.getFieldValue('DURATIONTYPE_LIST') || '0';
     const duration_value =
         window.Blockly.JavaScript.javascriptGenerator.valueToCode(

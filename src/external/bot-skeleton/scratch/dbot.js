@@ -117,7 +117,11 @@ class DBot {
             try {
                 let workspaceScale = 0.7;
 
-                const { handleFileChange } = DBotStore.instance;
+                const handleFileChange = DBotStore.instance?.handleFileChange;
+                if (!handleFileChange) {
+                    reject(new Error('Blockly store is not ready'));
+                    return;
+                }
                 if (window_width < 1640) {
                     if (is_mobile) {
                         workspaceScale = 0.6;
@@ -193,9 +197,9 @@ class DBot {
                     window.Blockly.utils.xml.textToDom(window.Blockly.derivWorkspace.strategy_to_load),
                     this.workspace
                 );
-                const { save_modal } = DBotStore.instance;
+                const save_modal = DBotStore.instance?.save_modal;
 
-                save_modal.updateBotName(file_name);
+                save_modal?.updateBotName(file_name);
                 this.workspace.cleanUp(0, is_mobile ? 60 : 56);
                 this.workspace.clearUndo();
 

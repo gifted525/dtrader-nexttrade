@@ -319,8 +319,10 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_multipli
             'AMOUNT',
             window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC
         ) || '0';
-    const { currency } = DBotStore.instance.client;
-    const { setContractUpdateConfig } = DBotStore.instance;
+    const store = DBotStore.instance;
+    const currency = store?.client?.currency;
+    const setContractUpdateConfig = store?.setContractUpdateConfig;
+    if (!currency || !setContractUpdateConfig) return '';
     const multiplier_value = block.getFieldValue('MULTIPLIERTYPE_LIST') || '1';
     const stop_loss =
         !block.getChildByType('multiplier_stop_loss')?.disabled &&

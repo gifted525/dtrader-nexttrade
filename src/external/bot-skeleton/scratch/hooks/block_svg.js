@@ -11,10 +11,7 @@ window.Blockly.BlockSvg.prototype.removeSelect = function () {
 
 window.Blockly.BlockSvg.prototype.addSelect = function () {
     if (!window.Blockly.derivWorkspace.isFlyoutVisible) {
-        const { flyout } = DBotStore.instance;
-        if (flyout) {
-            flyout.setVisibility(false);
-        }
+        DBotStore.instance?.flyout?.setVisibility(false);
 
         // If there's a lastAddedBlock that's not this block, remove its highlight
         if (

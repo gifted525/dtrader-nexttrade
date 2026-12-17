@@ -280,8 +280,10 @@ window.Blockly.JavaScript.javascriptGenerator.forBlock.trade_definition_accumula
             'AMOUNT',
             window.Blockly.JavaScript.javascriptGenerator.ORDER_ATOMIC
         ) || '0';
-    const { currency } = DBotStore.instance.client;
-    const { setContractUpdateConfig } = DBotStore.instance;
+    const store = DBotStore.instance;
+    const currency = store?.client?.currency;
+    const setContractUpdateConfig = store?.setContractUpdateConfig;
+    if (!currency || !setContractUpdateConfig) return '';
     const growth_rate = block.getFieldValue('GROWTHRATE_LIST') || '1';
     const take_profit =
         !block.getChildByType('accumulator_take_profit')?.disabled &&
