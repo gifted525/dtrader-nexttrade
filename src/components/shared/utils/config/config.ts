@@ -25,6 +25,23 @@ export const STAGING_DOMAINS = {
     COM: brandConfig.platform.hostname.staging.com,
 } as const;
 
+export type DerivEnvironment = 'production' | 'staging';
+
+/**
+ * Resolve the Deriv environment without allowing an invalid deployment value
+ * to route a hosted app to the staging socket. Local development keeps the
+ * historical staging default; hosted Preview/production defaults to the live
+ * endpoint unless staging is explicitly requested.
+ */
+export const resolveDerivEnvironment = (configuredValue?: string, hostname = ''): DerivEnvironment => {
+    const configuredEnvironment = configuredValue?.trim().toLowerCase();
+
+    if (configuredEnvironment === 'production') return 'production';
+    if (configuredEnvironment === 'preview' || configuredEnvironment === 'staging') return 'staging';
+
+    return /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(hostname) ? 'staging' : 'production';
+};
+
 const buildPublicWebSocketURL = (baseURL: string) => {
     const websocketURL = baseURL.replace(/^https:/, 'wss:');
     const appId = process.env.NEXT_PUBLIC_DERIV_APP_ID;
@@ -51,13 +68,7 @@ export const WS_SERVERS = {
 // same environment for WebSocket and OAuth. Falls back to hostname detection when
 // the env var is unset (e.g. local dev).
 export const isProduction = () => {
-    const env = process.env.NEXT_PUBLIC_DERIV_ENV;
-    if (env === 'production') return true;
-    if (env === 'preview' || env === 'staging') return false;
-
-    const hostname = window.location.hostname;
-    const productionDomains = Object.values(PRODUCTION_DOMAINS) as string[];
-    return productionDomains.includes(hostname);
+    return resolveDerivEnvironment(process.env.NEXT_PUBLIC_DERIV_ENV, window.location.hostname) === 'production';
 };
 
 export const isLocal = () => /localhost(:\d+)?$/i.test(window.location.hostname);

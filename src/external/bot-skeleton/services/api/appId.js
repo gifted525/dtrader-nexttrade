@@ -9,6 +9,16 @@ let derivApiInstance = null;
 let derivApiPromise = null;
 let currentWebSocketURL = null;
 
+const redactWebSocketURL = url => {
+    try {
+        const parsedURL = new URL(url);
+        if (parsedURL.searchParams.has('app_id')) parsedURL.searchParams.set('app_id', '<redacted>');
+        return parsedURL.toString();
+    } catch {
+        return '<invalid websocket url>';
+    }
+};
+
 /**
  * Clears the singleton instance (useful for logout or forced reconnection)
  */
@@ -73,7 +83,7 @@ export const generateDerivApiInstance = async (forceNew = false) => {
 
             currentWebSocketURL = wsURL;
 
-            console.log('[DerivAPI] Creating new WebSocket connection to:', wsURL);
+            console.log('[DerivAPI] Creating new WebSocket connection to:', redactWebSocketURL(wsURL));
             const deriv_socket = new WebSocket(wsURL);
             const deriv_api = new DerivAPIBasic({
                 connection: deriv_socket,
@@ -84,8 +94,12 @@ export const generateDerivApiInstance = async (forceNew = false) => {
             derivApiInstance = deriv_api;
 
             // Set up close handler to clear instance
-            deriv_socket.addEventListener('close', () => {
-                console.log('[DerivAPI] WebSocket connection closed');
+            deriv_socket.addEventListener('close', event => {
+                console.log('[DerivAPI] WebSocket connection closed', {
+                    code: event?.code,
+                    reason: event?.reason || 'no close reason',
+                    wasClean: event?.wasClean,
+                });
                 if (derivApiInstance === deriv_api) {
                     derivApiInstance = null;
                     currentWebSocketURL = null;
@@ -98,7 +112,10 @@ export const generateDerivApiInstance = async (forceNew = false) => {
             });
 
             deriv_socket.addEventListener('error', error => {
-                console.error('[DerivAPI] WebSocket connection error:', error);
+                console.error('[DerivAPI] WebSocket connection error', {
+                    url: redactWebSocketURL(wsURL),
+                    event: error?.type || 'error',
+                });
             });
 
             return deriv_api;
