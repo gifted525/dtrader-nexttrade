@@ -163,20 +163,7 @@ const FreeBots = ({ handleTabChange }: FreeBotsProps) => {
     };
 
     return (
-        <section className='free-bots' aria-label={localize('Free Bots')}>
-            <header className='free-bots__header'>
-                <Text as='h1' color='prominent' size='m' weight='bold' className='free-bots__title'>
-                    {localize('Free Bots')}
-                </Text>
-                <Text as='p' color='less-prominent' size='s' className='free-bots__description'>
-                    {localize('Pick a strategy to inspect it in the bot builder before you run it.')}
-                </Text>
-                <p className='free-bots__risk-note'>
-                    {localize(
-                        'Automated trading involves risk. Review each bot’s stake and limits, and test it on a demo account first. No strategy guarantees profit.'
-                    )}
-                </p>
-            </header>
+        <section className='free-bots' aria-label={localize('Bot library')}>
             <div className='free-bots__search-wrap'>
                 <label className='free-bots__search-label' htmlFor='free-bots-search'>
                     {localize('Search free bots')}

@@ -15,6 +15,7 @@ import { AppLogo } from '../app-logo';
 import AccountSwitcher from './account-switcher';
 import MenuItems from './menu-items';
 import MobileMenu from './mobile-menu';
+import CurrencyConverter from '@/components/currency-converter/currency-converter';
 import './header.scss';
 
 const AppHeader = observer(() => {
@@ -145,6 +146,7 @@ const AppHeader = observer(() => {
                                     <AccountSwitcher activeAccount={activeAccount} />
                                 </div>
                             )}
+                            <CurrencyConverter />
                             <Button
                                 primary
                                 disabled={client?.is_logging_out || !authData?.currency}
@@ -239,7 +241,7 @@ const AppHeader = observer(() => {
                         onClick={openSocials}
                         type='button'
                     >
-                        📣
+                        ☎️
                     </button>
                     {isDesktop && (
                         <button
