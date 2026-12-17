@@ -391,6 +391,13 @@ const AppWrapper = observer(() => {
         [handleTabChange, visible_tab_order]
     );
 
+    const openAnalysisShortcut = React.useCallback(() => {
+        if (!visible_tabs.includes(DBOT_TABS.ANALYSIS_TOOL)) {
+            setVisibleTabs(current => [...current, DBOT_TABS.ANALYSIS_TOOL]);
+        }
+        handleTabChange(DBOT_TABS.ANALYSIS_TOOL);
+    }, [handleTabChange, visible_tabs]);
+
     const handleToggleTab = React.useCallback(
         (tab_id: number) => {
             if (visible_tabs.includes(tab_id) && visible_tabs.length === 1) return;
@@ -554,6 +561,20 @@ const AppWrapper = observer(() => {
                         >
                             {visible_tab_order.map(tab_id => React.cloneElement(tab_definitions[tab_id], { key: tab_id }))}
                         </Tabs>
+                        {!isDesktop && (
+                            <div className='main__mobile-shortcuts' aria-label='Mobile shortcuts'>
+                                <button type='button' onClick={openAnalysisShortcut} className='main__mobile-shortcut'>
+                                    📊 Analysis
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => setIsStrategyPageOpen(true)}
+                                    className='main__mobile-shortcut'
+                                >
+                                    🔗 Tabs
+                                </button>
+                            </div>
+                        )}
                         <button
                             aria-label='Open tab navigator'
                             className='main__tab-navigator-trigger'
