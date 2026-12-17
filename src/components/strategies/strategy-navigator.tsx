@@ -8,31 +8,48 @@ type StrategyItem = {
     name?: string;
 };
 
+type TabOption = {
+    id: number;
+    label: string;
+    emoji: string;
+};
+
 type StrategyNavigatorProps = {
     strategies?: StrategyItem[];
     activeTab?: number;
+    visibleTabs?: number[];
+    tabOrder?: number[];
     onSelectTab: (tab: number) => void;
+    onToggleTab?: (tab: number) => void;
+    onMoveTab?: (tab: number, direction: -1 | 1) => void;
     onClose?: () => void;
     compact?: boolean;
 };
 
-const tabOptions = [
+export const tabOptions: TabOption[] = [
     { id: 0, label: 'Dashboard', emoji: '🏠' },
+    { id: 1, label: 'Free Bots', emoji: '🤖' },
     { id: 2, label: 'Bot Builder', emoji: '🧩' },
+    { id: 3, label: 'Analysis Tool', emoji: '📊' },
     { id: 4, label: 'Manual Trading', emoji: '💹' },
     { id: 5, label: 'Charts', emoji: '📈' },
     { id: 6, label: 'Copy Trading', emoji: '🔁' },
+    { id: 7, label: 'Tutorials', emoji: '📚' },
 ];
 
 const StrategyNavigator = ({
     strategies = [],
     activeTab = 0,
+    visibleTabs = tabOptions.map(tab => tab.id),
+    tabOrder = tabOptions.map(tab => tab.id),
     onSelectTab,
+    onToggleTab,
+    onMoveTab,
     onClose,
     compact = false,
 }: StrategyNavigatorProps) => (
     <aside
-        aria-label='Strategies navigator'
+        aria-label='Tab Navigator'
         className={classNames('strategy-navigator', {
             'strategy-navigator--compact': compact,
         })}
@@ -41,35 +58,78 @@ const StrategyNavigator = ({
             <div className='strategy-navigator__header'>
                 <div>
                     <span className='strategy-navigator__eyebrow'>NEXTTRADE</span>
-                    <h2><Localize i18n_default_text='Strategies' /></h2>
+                    <h2><Localize i18n_default_text='🔗 Tab Navigator' /></h2>
                 </div>
                 {onClose && (
-                    <button className='strategy-navigator__close' type='button' aria-label='Close Strategies' onClick={onClose}>
+                    <button className='strategy-navigator__close' type='button' aria-label='Close Tab Navigator' onClick={onClose}>
                         ×
                     </button>
                 )}
             </div>
 
             <p className='strategy-navigator__description'>
-                <Localize i18n_default_text='Choose the workspace or strategy view to display.' />
+                <Localize i18n_default_text='Turn tabs on or off, then arrange their order on the tab list.' />
             </p>
 
             <div className='strategy-navigator__section'>
-                <span className='strategy-navigator__section-title'><Localize i18n_default_text='Display on chart' /></span>
+                <div className='strategy-navigator__section-heading'>
+                    <span className='strategy-navigator__section-title'><Localize i18n_default_text='Tab list' /></span>
+                    <span className='strategy-navigator__count'>{visibleTabs.length}/{tabOptions.length}</span>
+                </div>
                 <div className='strategy-navigator__tabs'>
-                    {tabOptions.map(tab => (
-                        <button
-                            className={classNames('strategy-navigator__tab', {
-                                'strategy-navigator__tab--active': activeTab === tab.id,
-                            })}
-                            key={tab.id}
-                            type='button'
-                            onClick={() => onSelectTab(tab.id)}
-                        >
-                            <span aria-hidden='true'>{tab.emoji}</span>
-                            {tab.label}
-                        </button>
-                    ))}
+                    {tabOrder.map((tabId, index) => {
+                        const tab = tabOptions.find(option => option.id === tabId);
+                        if (!tab) return null;
+                        const isVisible = visibleTabs.includes(tab.id);
+
+                        return (
+                            <div className={classNames('strategy-navigator__tab-row', {
+                                'strategy-navigator__tab-row--active': activeTab === tab.id,
+                                'strategy-navigator__tab-row--hidden': !isVisible,
+                            })} key={tab.id}>
+                                <button
+                                    className='strategy-navigator__tab'
+                                    type='button'
+                                    onClick={() => onSelectTab(tab.id)}
+                                    disabled={!isVisible}
+                                >
+                                    <span aria-hidden='true'>{tab.emoji}</span>
+                                    {tab.label}
+                                </button>
+                                {onToggleTab && (
+                                    <button
+                                        className='strategy-navigator__visibility'
+                                        type='button'
+                                        aria-label={`${isVisible ? 'Hide' : 'Show'} ${tab.label}`}
+                                        aria-pressed={isVisible}
+                                        onClick={() => onToggleTab(tab.id)}
+                                    >
+                                        {isVisible ? '●' : '○'}
+                                    </button>
+                                )}
+                                {onMoveTab && (
+                                    <div className='strategy-navigator__move-controls'>
+                                        <button
+                                            type='button'
+                                            aria-label={`Move ${tab.label} up`}
+                                            disabled={index === 0}
+                                            onClick={() => onMoveTab(tab.id, -1)}
+                                        >
+                                            ↑
+                                        </button>
+                                        <button
+                                            type='button'
+                                            aria-label={`Move ${tab.label} down`}
+                                            disabled={index === tabOrder.length - 1}
+                                            onClick={() => onMoveTab(tab.id, 1)}
+                                        >
+                                            ↓
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
 

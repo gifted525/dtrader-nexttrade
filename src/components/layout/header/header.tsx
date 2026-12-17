@@ -243,7 +243,7 @@ const AppHeader = observer(() => {
                     </button>
                     {isDesktop && (
                         <button
-                            aria-label='Open Strategies'
+                            aria-label='Open Tab Navigator'
                             className='app-header__strategies-button'
                             onClick={openStrategies}
                             type='button'

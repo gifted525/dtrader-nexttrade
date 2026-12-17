@@ -37,6 +37,12 @@ const AppRoot = () => {
     const store = useStore();
     const api_base_initialized = useRef(false);
     const [is_api_initialized, setIsApiInitialized] = useState(false);
+    const [is_loader_complete, setIsLoaderComplete] = useState(false);
+
+    useEffect(() => {
+        const loaderTimer = setTimeout(() => setIsLoaderComplete(true), 4000);
+        return () => clearTimeout(loaderTimer);
+    }, []);
 
     // Initialize API
     useEffect(() => {
@@ -65,7 +71,7 @@ const AppRoot = () => {
         return () => clearTimeout(timeoutId);
     }, []);
 
-    if (!store || !is_api_initialized) return <AppRootLoader />;
+    if (!store || !is_api_initialized || !is_loader_complete) return <AppRootLoader />;
 
     return (
         <Suspense fallback={<AppRootLoader />}>
