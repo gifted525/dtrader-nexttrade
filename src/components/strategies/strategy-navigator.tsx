@@ -117,9 +117,10 @@ const StrategyNavigator = ({
                                             type='button'
                                             aria-label={`${isVisible ? 'Hide' : 'Show'} ${tab.label}`}
                                             aria-pressed={isVisible}
+                                            title={`${isVisible ? 'Hide' : 'Show'} ${tab.label} on the tab border`}
                                             onClick={() => onToggleTab(tab.id)}
                                         >
-                                            {isVisible ? '●' : '○'}
+                                            {isVisible ? 'ON' : 'OFF'}
                                         </button>
                                     )}
                                 </div>

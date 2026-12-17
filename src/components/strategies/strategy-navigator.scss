@@ -129,7 +129,8 @@
     }
 
     &__visibility {
-        min-width: 2.8rem;
+        min-width: 3.8rem;
+        padding: 0 0.4rem;
         border: 1px solid var(--manual-tabs-item-border);
         border-radius: 0.6rem;
         background: var(--manual-tabs-item-background);
@@ -152,7 +153,9 @@
 
     &__visibility {
         color: var(--manual-tabs-active-text);
-        font-size: 1.1rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.04rem;
     }
 
     &__saved {
