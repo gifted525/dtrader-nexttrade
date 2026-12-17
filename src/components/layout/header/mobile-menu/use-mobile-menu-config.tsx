@@ -1,7 +1,7 @@
 import { ComponentProps, ReactNode, useMemo } from 'react';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import RootStore from '@/stores/root-store';
-import { LegacyLogout1pxIcon, LegacyTheme1pxIcon } from '@deriv/quill-icons/Legacy';
+import { LegacyGuide1pxIcon, LegacyLogout1pxIcon, LegacyTheme1pxIcon } from '@deriv/quill-icons/Legacy';
 import { useTranslations } from '@deriv-com/translations';
 import { ToggleSwitch } from '@deriv-com/ui';
 
@@ -24,7 +24,8 @@ type TMenuConfig = {
 const useMobileMenuConfig = (
     client?: RootStore['client'],
     onLogout?: () => void,
-    enableThemeToggle: boolean = true
+    enableThemeToggle: boolean = true,
+    onOpenStrategies?: () => void
 ) => {
     const { localize } = useTranslations();
     const { is_dark_mode_on, toggleTheme } = useThemeSwitcher();
@@ -57,6 +58,12 @@ const useMobileMenuConfig = (
                     LeftComponent: LegacyTheme1pxIcon,
                     RightComponent: <ToggleSwitch value={is_dark_mode_on} onChange={toggleTheme} />,
                 },
+                onOpenStrategies && {
+                    as: 'button',
+                    label: localize('Strategies'),
+                    LeftComponent: LegacyGuide1pxIcon,
+                    onClick: onOpenStrategies,
+                },
             ].filter(Boolean) as TMenuConfig,
             [
                 client?.is_logged_in &&
@@ -76,6 +83,7 @@ const useMobileMenuConfig = (
         toggleTheme,
         localize,
         enableThemeToggle, // [AI] Added to recalculate menu when theme toggle config changes
+        onOpenStrategies,
     ]);
 
     // [AI] Check if menu has any items to determine if mobile menu should be shown

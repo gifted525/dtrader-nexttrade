@@ -27,9 +27,10 @@ import './mobile-menu.scss';
 
 type TMobileMenuProps = {
     onLogout?: () => void;
+    onOpenStrategies?: () => void;
 };
 
-const MobileMenu = ({ onLogout }: TMobileMenuProps) => {
+const MobileMenu = ({ onLogout, onOpenStrategies }: TMobileMenuProps) => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
     const { currentLang = 'EN', localize, switchLanguage } = useTranslations();
@@ -44,7 +45,12 @@ const MobileMenu = ({ onLogout }: TMobileMenuProps) => {
     const enableThemeToggle = brandConfig.platform.footer?.enable_theme_toggle ?? true;
 
     // Check if menu has any items to determine if mobile menu should be shown
-    const { hasMenuItems } = useMobileMenuConfig(client, onLogout, enableThemeToggle);
+    const openStrategies = () => {
+        closeDrawer();
+        onOpenStrategies?.();
+    };
+
+    const { hasMenuItems } = useMobileMenuConfig(client, onLogout, enableThemeToggle, onOpenStrategies);
 
     const openDrawer = () => setIsDrawerOpen(true);
     const closeDrawer = () => {
@@ -123,6 +129,7 @@ const MobileMenu = ({ onLogout }: TMobileMenuProps) => {
                         <MenuContent
                             enableThemeToggle={enableThemeToggle}
                             onOpenSubmenu={openSubmenu}
+                            onOpenStrategies={openStrategies}
                             onLogout={() => {
                                 closeDrawer();
                                 onLogout?.();

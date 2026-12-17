@@ -115,6 +115,10 @@ const AppHeader = observer(() => {
         navigateToTransfer(transferCurrency);
     }, [authData?.currency]);
 
+    const openStrategies = useCallback(() => {
+        window.dispatchEvent(new CustomEvent('nexttrade:open-strategies'));
+    }, []);
+
     const renderAccountSection = useCallback(
         (position: 'left' | 'right' = 'right') => {
             // Show account switcher and logout when user is fully authenticated
@@ -223,8 +227,18 @@ const AppHeader = observer(() => {
                 })}
             >
                 <Wrapper variant='left'>
-                    <MobileMenu onLogout={handleLogout} />
+                    <MobileMenu onLogout={handleLogout} onOpenStrategies={openStrategies} />
                     <AppLogo />
+                    {isDesktop && (
+                        <button
+                            aria-label='Open Strategies'
+                            className='app-header__strategies-button'
+                            onClick={openStrategies}
+                            type='button'
+                        >
+                            ⋯
+                        </button>
+                    )}
                     {isDesktop ? <MenuItems /> : renderAccountSection('left')}
                 </Wrapper>
                 <Wrapper variant='right'>

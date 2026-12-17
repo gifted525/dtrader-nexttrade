@@ -71,6 +71,16 @@ body.theme--dark {
         border: none;
         max-width: 100%;
         width: 100%;
+        display: flex;
+
+        > div:first-child {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        @include mobile-or-tablet-screen {
+            display: block;
+        }
 
         &.no-scroll {
             overflow: hidden;
@@ -270,6 +280,35 @@ body.theme--dark {
                 background-color: var(--button-primary-hover);
             }
         }
+    }
+}
+
+.strategy-navigator__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 7.2rem 2.4rem 2.4rem;
+}
+
+.strategy-navigator__overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(15 23 42 / 42%);
+}
+
+.strategy-navigator__overlay-content {
+    position: relative;
+    z-index: 1;
+}
+
+@include mobile-or-tablet-screen {
+    .strategy-navigator__overlay {
+        align-items: flex-start;
+        justify-content: center;
+        padding: 6.4rem 1.6rem 1.6rem;
     }
 }
 

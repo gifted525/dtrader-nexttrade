@@ -48,6 +48,7 @@ import RunStrategy from '../dashboard/run-strategy';
 import FreeBots from './free-bots';
 import ManualTrading from '../manual-trading/manual-trading';
 import CopyTrading from '../copy-trading/copy-trading';
+import StrategyNavigator from '@/components/strategies/strategy-navigator';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -90,6 +91,7 @@ const AppWrapper = observer(() => {
     const navigate = useNavigate();
     const [left_tab_shadow, setLeftTabShadow] = useState<boolean>(false);
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
+    const [is_strategy_page_open, setIsStrategyPageOpen] = useState(false);
 
     // Trade type modal state
     const [tradeTypeModalState, setTradeTypeModalState] = useState(getModalState());
@@ -362,6 +364,12 @@ const AppWrapper = observer(() => {
         [active_tab]
     );
 
+    React.useEffect(() => {
+        const openStrategies = () => setIsStrategyPageOpen(true);
+        window.addEventListener('nexttrade:open-strategies', openStrategies);
+        return () => window.removeEventListener('nexttrade:open-strategies', openStrategies);
+    }, []);
+
     // [AI]
     const handleLoginGeneration = async () => {
         const redirected = await redirectToOAuthFromUserGesture(() => generateOAuthURL());
@@ -497,8 +505,32 @@ const AppWrapper = observer(() => {
                         </Tabs>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                     </div>
+                    {isDesktop && (
+                        <StrategyNavigator
+                            activeTab={active_tab}
+                            onSelectTab={handleTabChange}
+                            strategies={dashboard_strategies}
+                        />
+                    )}
                 </div>
             </div>
+            {is_strategy_page_open && (
+                <div className='strategy-navigator__overlay' role='dialog' aria-modal='true' aria-label='Strategies'>
+                    <div className='strategy-navigator__overlay-backdrop' onClick={() => setIsStrategyPageOpen(false)} />
+                    <div className='strategy-navigator__overlay-content'>
+                        <StrategyNavigator
+                            activeTab={active_tab}
+                            compact
+                            onClose={() => setIsStrategyPageOpen(false)}
+                            onSelectTab={tab => {
+                                handleTabChange(tab);
+                                setIsStrategyPageOpen(false);
+                            }}
+                            strategies={dashboard_strategies}
+                        />
+                    </div>
+                </div>
+            )}
             <DesktopWrapper>
                 <div className='main__run-strategy-wrapper'>
                     <RunStrategy />
