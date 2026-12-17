@@ -6,6 +6,7 @@ import { generateOAuthURL, isSafari, mobileOSDetect, standalone_routes } from '@
 import { contract_stages, TContractStage } from '@/constants/contract-stage';
 import { run_panel } from '@/constants/run-panel';
 import { ErrorTypes, MessageTypes, observer, unrecoverable_errors } from '@/external/bot-skeleton';
+import { api_base } from '@/external/bot-skeleton/services/api/api-base';
 import { getSelectedTradeType } from '@/external/bot-skeleton/scratch/utils';
 import { handleBackendError, isBackendError } from '@/utils/error-handler';
 // import { journalError, switch_account_notification } from '@/utils/bot-notifications';
@@ -39,6 +40,8 @@ export default class RunPanelStore {
             dialog_options: observable,
             has_open_contract: observable,
             is_running: observable,
+            is_paused: observable,
+            faster_execution: observable,
             is_statistics_info_modal_open: observable,
             is_drawer_open: observable,
             is_dialog_open: observable,
@@ -54,6 +57,10 @@ export default class RunPanelStore {
             setContractStage: action,
             setHasOpenContract: action,
             setIsRunning: action,
+            setIsPaused: action,
+            pauseBot: action,
+            resumeBot: action,
+            toggleFasterExecution: action,
             onRunButtonClick: action,
             is_contract_buying_in_progress: observable,
             SetpurchaseInProgress: action,
@@ -103,6 +110,8 @@ export default class RunPanelStore {
     dialog_options = {};
     has_open_contract = false;
     is_running = false;
+    is_paused = false;
+    faster_execution = localStorage.getItem('nexttrade:faster-execution') === 'true';
     is_statistics_info_modal_open = false;
     is_drawer_open = true;
     is_dialog_open = false;
@@ -206,6 +215,9 @@ export default class RunPanelStore {
         );
         runInAction(() => {
             this.setIsRunning(true);
+            this.setIsPaused(false);
+            api_base.is_paused = false;
+            api_base.faster_execution = this.faster_execution;
             ui.setPromptHandler(true);
             this.toggleDrawer(true);
             this.run_id = `run-${Date.now()}`;
@@ -228,6 +240,24 @@ export default class RunPanelStore {
         }
     };
 
+    pauseBot = () => {
+        if (!this.is_running || this.is_paused) return;
+        api_base.is_paused = true;
+        this.setIsPaused(true);
+    };
+
+    resumeBot = () => {
+        if (!this.is_running || !this.is_paused) return;
+        api_base.is_paused = false;
+        this.setIsPaused(false);
+    };
+
+    toggleFasterExecution = (enabled: boolean) => {
+        this.faster_execution = enabled;
+        api_base.faster_execution = enabled;
+        localStorage.setItem('nexttrade:faster-execution', String(enabled));
+    };
+
     onStopBotClick = () => {
         this.is_contract_buying_in_progress = false;
 
@@ -246,6 +276,8 @@ export default class RunPanelStore {
     stopBot = () => {
         const { ui } = this.core;
 
+        api_base.is_paused = false;
+
         this.dbot.stopBot();
 
         ui.setPromptHandler(false);
@@ -255,6 +287,7 @@ export default class RunPanelStore {
             this.setContractStage(contract_stages.NOT_RUNNING);
             ui.setAccountSwitcherDisabledMessage();
             this.setIsRunning(false);
+            this.setIsPaused(false);
         } else if (this.has_open_contract) {
             // when user click stop button when bot is running
             this.setContractStage(contract_stages.IS_STOPPING);
@@ -264,6 +297,7 @@ export default class RunPanelStore {
             this.unregisterBotListeners();
             ui.setAccountSwitcherDisabledMessage();
             this.setIsRunning(false);
+            this.setIsPaused(false);
         }
 
         if (this.error_type) {
@@ -317,6 +351,8 @@ export default class RunPanelStore {
         const { toggleStopBotDialog } = quick_strategy;
 
         ui.setPromptHandler(false);
+        api_base.is_paused = false;
+        this.setIsPaused(false);
         this.dbot.terminateBot();
         this.onCloseDialog();
         summary_card.clear();
@@ -761,6 +797,10 @@ export default class RunPanelStore {
 
     setIsRunning = (is_running: boolean) => {
         this.is_running = is_running;
+    };
+
+    setIsPaused = (is_paused: boolean) => {
+        this.is_paused = is_paused;
     };
 
     onMount = () => {

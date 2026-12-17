@@ -11,6 +11,21 @@ let purchase_reference;
 export default Engine =>
     class Purchase extends Engine {
         purchase(contract_type) {
+            // Pause holds the current interpreter step instead of stopping the bot.
+            // This keeps the WebSocket/session alive and prevents a new purchase until resume.
+            if (api_base.is_paused) {
+                return new Promise(resolve => {
+                    const waitForResume = () => {
+                        if (!api_base.is_paused) {
+                            resolve(this.purchase(contract_type));
+                            return;
+                        }
+                        setTimeout(waitForResume, api_base.faster_execution ? 10 : 50);
+                    };
+                    waitForResume();
+                });
+            }
+
             // Prevent calling purchase twice
             if (this.store.getState().scope !== BEFORE_PURCHASE) {
                 return Promise.resolve();

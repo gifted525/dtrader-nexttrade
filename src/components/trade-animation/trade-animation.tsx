@@ -28,8 +28,19 @@ const TradeAnimation = observer(({ className, should_show_overlay }: TTradeAnima
     const { isMobile } = useDevice();
 
     const { is_contract_completed, profit } = summary_card;
-    const { contract_stage, is_stop_button_visible, is_stop_button_disabled, onRunButtonClick, onStopBotClick } =
-        run_panel;
+    const {
+        contract_stage,
+        is_running,
+        is_paused,
+        faster_execution,
+        is_stop_button_visible,
+        is_stop_button_disabled,
+        onRunButtonClick,
+        onStopBotClick,
+        pauseBot,
+        resumeBot,
+        toggleFasterExecution,
+    } = run_panel;
     const [shouldDisable, setShouldDisable] = React.useState(false);
     const is_unavailable_for_payment_agent = false;
 
@@ -216,6 +227,25 @@ const TradeAnimation = observer(({ className, should_show_overlay }: TTradeAnima
                     {button_props.text}
                 </Button>
             )}
+            {is_stop_button_visible && (
+                <button
+                    type='button'
+                    className='animation__pause-button'
+                    onClick={is_paused ? resumeBot : pauseBot}
+                    aria-label={is_paused ? localize('Resume bot') : localize('Pause bot')}
+                >
+                    {is_paused ? '▶ Resume' : 'Ⅱ Pause'}
+                </button>
+            )}
+            <label className={classNames('animation__faster-panel', { 'animation__faster-panel--active': faster_execution })}>
+                <input
+                    type='checkbox'
+                    checked={faster_execution}
+                    onChange={event => toggleFasterExecution(event.target.checked)}
+                    disabled={!is_running && is_stop_button_visible}
+                />
+                <span>⚡ Faster execution</span>
+            </label>
             <div
                 className={classNames('animation__container', className, {
                     'animation--running': contract_stage > 0,

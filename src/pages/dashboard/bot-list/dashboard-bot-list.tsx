@@ -8,6 +8,7 @@ import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 import DeleteDialog from './delete-dialog';
 import RecentWorkspace from './recent-workspace';
+import SocialLinks from '@/components/social-links/social-links';
 import './index.scss';
 
 type THeader = {
@@ -68,6 +69,7 @@ const DashboardBotList = observer(() => {
                         <Localize i18n_default_text='Your bots:' />
                     </Text>
                 </div>
+                <SocialLinks dashboard />
                 <div className='bot-list__header'>
                     {HEADERS.map(({ label, className }) => {
                         return (

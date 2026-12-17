@@ -55,6 +55,10 @@ class APIBase {
     pip_sizes = {};
     account_info = {};
     is_running = false;
+    // Pause is distinct from stopping: the bot session and subscriptions remain alive.
+    is_paused = false;
+    // Opt-in execution hint consumed by the trade engine without bypassing API safeguards.
+    faster_execution = false;
     subscriptions: CurrentSubscription[] = [];
     time_interval: ReturnType<typeof setInterval> | null = null;
     has_active_symbols = false;

@@ -129,7 +129,7 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                     aria-label={isVirtual ? 'Demo account' : 'Real account'}
                                     title={isVirtual ? 'Demo account' : 'Real account'}
                                 >
-                                    {isVirtual ? 'D' : 'USD'}
+                                    {isVirtual ? 'D' : <><span className='acc-info__account-flag' aria-hidden='true'>🇺🇸</span><span className='acc-info__account-code'>USD</span></>}
                                 </span>
                                 <p
                                     data-testid='dt_balance'
