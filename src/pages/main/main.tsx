@@ -554,18 +554,17 @@ const AppWrapper = observer(() => {
                         >
                             {visible_tab_order.map(tab_id => React.cloneElement(tab_definitions[tab_id], { key: tab_id }))}
                         </Tabs>
+                        <button
+                            aria-label='Open tab navigator'
+                            className='main__tab-navigator-trigger'
+                            onClick={() => setIsStrategyPageOpen(true)}
+                            title='Open tab navigator'
+                            type='button'
+                        >
+                            🔗
+                        </button>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                     </div>
-                    {isDesktop && (
-                        <StrategyNavigator
-                            activeTab={active_tab}
-                            onReorderTabs={handleReorderTabs}
-                            onSelectTab={handleTabChange}
-                            onToggleTab={handleToggleTab}
-                            tabOrder={tab_order}
-                            visibleTabs={visible_tabs}
-                        />
-                    )}
                 </div>
             </div>
             {is_strategy_page_open && (

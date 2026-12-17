@@ -248,7 +248,7 @@ const AppHeader = observer(() => {
                             onClick={openStrategies}
                             type='button'
                         >
-                            ⋯
+                            🔗
                         </button>
                     )}
                     {isDesktop ? <MenuItems /> : renderAccountSection('left')}
