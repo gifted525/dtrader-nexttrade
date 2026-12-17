@@ -1,0 +1,64 @@
+.copy-trading {
+    min-height: 100%;
+    padding: 2.4rem;
+    color: var(--text-general);
+    background: var(--general-main-1);
+
+    &__header, &__stats, &__grid, &__followers, &__activity { max-width: 118rem; margin-right: auto; margin-left: auto; }
+    &__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; margin-bottom: 2.4rem; }
+    &__eyebrow, &__label { margin: 0 0 .6rem; color: var(--brand-secondary); font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: .8rem; color: var(--text-prominent); font-size: clamp(2.5rem, 3vw, 4rem); }
+    h1 span { color: var(--brand-secondary); }
+    h2 { margin-bottom: 0; color: var(--text-prominent); font-size: 1.8rem; }
+    &__intro, &__description { color: var(--text-less-prominent); line-height: 1.5; }
+    &__intro { max-width: 70rem; margin-bottom: 0; font-size: 1.4rem; }
+    &__description { margin-bottom: 1.8rem; font-size: 1.25rem; }
+    &__connection { display: inline-flex; align-items: center; gap: .8rem; min-height: 3.6rem; padding: .8rem 1.2rem; border: 1px solid var(--border-divider); border-radius: 999px; background: var(--general-section-1); color: var(--text-less-prominent); font-size: 1.2rem; white-space: nowrap; }
+    &__connection-dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--brand-warning); }
+    &__connection[data-status='opened'] { color: var(--text-prominent); .copy-trading__connection-dot { background: var(--brand-success); box-shadow: 0 0 .8rem var(--brand-success); } }
+    &__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 1.6rem; }
+    &__stats article, &__card { border: 1px solid var(--border-divider); border-radius: 1.6rem; background: var(--general-section-1); box-shadow: 0 1.2rem 3rem rgb(15 23 42 / 9%); }
+    &__stats article { min-height: 10rem; padding: 1.7rem 1.9rem; }
+    &__stats span, &__stats small { display: block; color: var(--text-less-prominent); font-size: 1.15rem; }
+    &__stats strong { display: block; margin: 1rem 0 .4rem; color: var(--text-prominent); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+    &__stats em { color: var(--text-less-prominent); font-size: 1.2rem; font-style: normal; }
+    &__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(30rem, .85fr); gap: 1.6rem; margin-bottom: 1.6rem; }
+    &__card { min-width: 0; padding: 2rem; }
+    &__card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.2rem; margin-bottom: 1.4rem; }
+    &__pill, &__pending { display: inline-flex; align-items: center; padding: .5rem .8rem; border: 1px solid var(--border-divider); border-radius: 999px; color: var(--text-less-prominent); font-size: 1rem; font-weight: 700; white-space: nowrap; }
+    &__pill.is-active { color: var(--brand-success); border-color: var(--brand-success); }
+    &__account { display: flex; flex-direction: column; gap: .5rem; padding: 1.3rem; border: 1px solid var(--border-divider); border-radius: 1rem; background: var(--general-main-1); }
+    &__account strong { color: var(--text-prominent); font-size: 1.7rem; }
+    &__account span, &__live-row span { color: var(--text-less-prominent); font-size: 1.15rem; }
+    &__live-row { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 1.2rem; margin-top: 1.6rem; }
+    &__live-row label, &__form label { display: flex; flex-direction: column; gap: .6rem; color: var(--text-less-prominent); font-size: 1.2rem; font-weight: 600; }
+    &__live-row select, &__form input { box-sizing: border-box; width: 100%; min-height: 4.2rem; padding: 0 1rem; border: 1px solid var(--border-normal); border-radius: .8rem; background: var(--general-main-1); color: var(--text-general); font: inherit; }
+    &__live-row strong { display: block; margin-top: .6rem; color: var(--text-prominent); font-size: 1.3rem; }
+    &__status { margin: 1.6rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--border-divider); color: var(--text-less-prominent); font-size: 1.2rem; }
+    &__engine { display: flex; flex-direction: column; }
+    &__engine-box { display: flex; align-items: center; gap: 1.2rem; min-height: 10rem; padding: 1.4rem; border: 1px solid var(--border-divider); border-radius: 1rem; background: var(--general-main-1); }
+    &__engine-box > span { display: grid; width: 4.8rem; height: 4.8rem; flex: 0 0 4.8rem; place-items: center; border: 1px solid var(--brand-secondary); border-radius: 50%; color: var(--brand-secondary); font-size: 2.2rem; }
+    &__engine-box strong, &__engine-box small { display: block; }
+    &__engine-box strong { color: var(--text-prominent); font-size: 1.3rem; }
+    &__engine-box small { margin-top: .5rem; color: var(--text-less-prominent); font-size: 1.1rem; line-height: 1.5; }
+    &__disabled-button, &__form button, &__activity button, &__table-wrap button { min-height: 4rem; margin-top: 1.4rem; padding: .8rem 1.3rem; border: 0; border-radius: .8rem; background: var(--brand-secondary); color: #fff; font: inherit; font-size: 1.2rem; font-weight: 700; }
+    &__disabled-button { opacity: .5; cursor: not-allowed; }
+    &__note { margin: 1.4rem 0 0; color: var(--text-less-prominent); font-size: 1.1rem; line-height: 1.5; }
+    &__followers, &__activity { margin-bottom: 1.6rem; }
+    &__count { color: var(--brand-secondary); font-size: 1.5rem; }
+    &__form { display: grid; grid-template-columns: 1fr 1.2fr .7fr auto; align-items: end; gap: 1rem; margin-bottom: 1.8rem; padding: 1.4rem; border: 1px solid var(--border-divider); border-radius: 1rem; background: var(--general-main-1); }
+    &__form button { margin: 0; white-space: nowrap; }
+    &__table-wrap { overflow-x: auto; border: 1px solid var(--border-divider); border-radius: .9rem; }
+    table { width: 100%; min-width: 65rem; border-collapse: collapse; text-align: left; }
+    th { height: 3.8rem; padding: 0 1.1rem; color: var(--text-less-prominent); font-size: 1rem; letter-spacing: .08em; }
+    td { padding: 1.1rem; border-top: 1px solid var(--border-divider); color: var(--text-general); font-size: 1.2rem; }
+    &__pending { color: var(--brand-warning); font-size: 1rem; }
+    &__table-wrap button, &__activity button { margin: 0; padding: .6rem .9rem; background: transparent; color: var(--brand-secondary); }
+    &__empty { padding: 2rem; color: var(--text-less-prominent); text-align: center; }
+    &__activity-row { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem .2rem; border-top: 1px solid var(--border-divider); color: var(--text-general); font-size: 1.2rem; }
+    &__activity-row time { color: var(--text-less-prominent); font-variant-numeric: tabular-nums; }
+}
+
+@media (max-width: 900px) { .copy-trading__stats { grid-template-columns: repeat(2, 1fr); } .copy-trading__grid { grid-template-columns: 1fr; } .copy-trading__form { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .copy-trading { padding: 1.6rem; } .copy-trading__header { flex-direction: column; } .copy-trading__stats { grid-template-columns: 1fr 1fr; gap: .8rem; } .copy-trading__stats article { padding: 1.3rem; } .copy-trading__live-row, .copy-trading__form { grid-template-columns: 1fr; } .copy-trading__card { padding: 1.6rem; } }

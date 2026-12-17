@@ -18,7 +18,8 @@ export const DBOT_TABS: TDashboardTabIndex = Object.freeze({
     ANALYSIS_TOOL: 3,
     MANUAL_TRADING: 4,
     CHART: 5,
-    TUTORIAL: 6,
+    COPY_TRADING: 6,
+    TUTORIAL: 7,
 });
 
 export const MAX_STRATEGIES = 10;
@@ -30,6 +31,7 @@ export const TAB_IDS = [
     'id-analysis-tool',
     'id-manual-trading',
     'id-charts',
+    'id-copy-trading',
     'id-tutorials',
 ];
 

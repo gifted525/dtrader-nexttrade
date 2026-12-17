@@ -47,6 +47,7 @@ import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
 import FreeBots from './free-bots';
 import ManualTrading from '../manual-trading/manual-trading';
+import CopyTrading from '../copy-trading/copy-trading';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -83,7 +84,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'manual_trading', 'chart', 'tutorial'];
+    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'manual_trading', 'chart', 'copy_trading', 'tutorial'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -393,7 +394,7 @@ const AppWrapper = observer(() => {
                                             width='24px'
                                             fill='var(--text-general)'
                                         />
-                                        <Localize i18n_default_text='Dashboard' />
+                                        <Localize i18n_default_text='🏠 Dashboard' />
                                     </>
                                 }
                                 id='id-dbot-dashboard'
@@ -401,7 +402,7 @@ const AppWrapper = observer(() => {
                                 <Dashboard handleTabChange={handleTabChange} />
                             </div>
                             <div
-                                label={<Localize i18n_default_text='Free Bots' />}
+                                label={<Localize i18n_default_text='🤖 Free Bots' />}
                                 id='id-free-bots'
                             >
                                 <FreeBots handleTabChange={handleTabChange} />
@@ -414,7 +415,7 @@ const AppWrapper = observer(() => {
                                             width='24px'
                                             fill='var(--text-general)'
                                         />
-                                        <Localize i18n_default_text='Bot Builder' />
+                                        <Localize i18n_default_text='🧩 Bot Builder' />
                                     </>
                                 }
                                 id='id-bot-builder'
@@ -427,7 +428,7 @@ const AppWrapper = observer(() => {
                                             width='24px'
                                             fill='var(--text-general)'
                                         />
-                                        <Localize i18n_default_text='Analysis Tool' />
+                                        <Localize i18n_default_text='📊 Analysis Tool' />
                                     </>
                                 }
                                 id='id-analysis-tool'
@@ -435,7 +436,7 @@ const AppWrapper = observer(() => {
                                 <AnalysisToolContent />
                             </div>
                             <div
-                                label={<Localize i18n_default_text='Manual Trading' />}
+                                label={<Localize i18n_default_text='💹 Manual Trading' />}
                                 id='id-manual-trading'
                             >
                                 <ManualTrading />
@@ -448,7 +449,7 @@ const AppWrapper = observer(() => {
                                             width='24px'
                                             fill='var(--text-general)'
                                         />
-                                        <Localize i18n_default_text='Charts' />
+                                        <Localize i18n_default_text='📈 Charts' />
                                     </>
                                 }
                                 id={
@@ -464,6 +465,12 @@ const AppWrapper = observer(() => {
                                 </Suspense>
                             </div>
                             <div
+                                label={<Localize i18n_default_text='🔁 Copy Trading' />}
+                                id='id-copy-trading'
+                            >
+                                <CopyTrading />
+                            </div>
+                            <div
                                 label={
                                     <>
                                         <LegacyGuide1pxIcon
@@ -472,7 +479,7 @@ const AppWrapper = observer(() => {
                                             fill='var(--text-general)'
                                             className='icon-general-fill-g-path'
                                         />
-                                        <Localize i18n_default_text='Tutorials' />
+                                        <Localize i18n_default_text='📚 Tutorials' />
                                     </>
                                 }
                                 id='id-tutorials'
