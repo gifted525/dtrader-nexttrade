@@ -76,12 +76,30 @@
 
     &__tab-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-columns: auto minmax(0, 1fr) auto;
         gap: 0.3rem;
         align-items: stretch;
 
         &--hidden {
             opacity: 0.55;
+        }
+
+        &--dragging {
+            opacity: 0.45;
+        }
+    }
+
+    &__drag-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.8rem;
+        color: var(--text-less-prominent);
+        cursor: grab;
+        font-size: 1.8rem;
+
+        &:active {
+            cursor: grabbing;
         }
     }
 
@@ -110,8 +128,7 @@
         }
     }
 
-    &__visibility,
-    &__move-controls button {
+    &__visibility {
         min-width: 2.8rem;
         border: 1px solid var(--manual-tabs-item-border);
         border-radius: 0.6rem;
@@ -136,16 +153,6 @@
     &__visibility {
         color: var(--manual-tabs-active-text);
         font-size: 1.1rem;
-    }
-
-    &__move-controls {
-        display: flex;
-        gap: 0.2rem;
-
-        button {
-            min-width: 2.2rem;
-            padding: 0;
-        }
     }
 
     &__saved {

@@ -405,13 +405,14 @@ const AppWrapper = observer(() => {
         [active_tab, handleTabChange, visible_tabs]
     );
 
-    const handleMoveTab = React.useCallback((tab_id: number, direction: -1 | 1) => {
+    const handleReorderTabs = React.useCallback((source_tab: number, target_tab: number) => {
         setTabOrder(current_order => {
-            const current_index = current_order.indexOf(tab_id);
-            const next_index = current_index + direction;
-            if (current_index < 0 || next_index < 0 || next_index >= current_order.length) return current_order;
+            const source_index = current_order.indexOf(source_tab);
+            const target_index = current_order.indexOf(target_tab);
+            if (source_index < 0 || target_index < 0 || source_index === target_index) return current_order;
             const next_order = [...current_order];
-            [next_order[current_index], next_order[next_index]] = [next_order[next_index], next_order[current_index]];
+            next_order.splice(source_index, 1);
+            next_order.splice(target_index, 0, source_tab);
             return next_order;
         });
     }, []);
@@ -555,6 +556,16 @@ const AppWrapper = observer(() => {
                         </Tabs>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                     </div>
+                    {isDesktop && (
+                        <StrategyNavigator
+                            activeTab={active_tab}
+                            onReorderTabs={handleReorderTabs}
+                            onSelectTab={handleTabChange}
+                            onToggleTab={handleToggleTab}
+                            tabOrder={tab_order}
+                            visibleTabs={visible_tabs}
+                        />
+                    )}
                 </div>
             </div>
             {is_strategy_page_open && (
@@ -565,13 +576,12 @@ const AppWrapper = observer(() => {
                             activeTab={active_tab}
                             compact
                             onClose={() => setIsStrategyPageOpen(false)}
-                            onMoveTab={handleMoveTab}
+                            onReorderTabs={handleReorderTabs}
                             onSelectTab={tab => {
                                 handleTabChange(tab);
                                 setIsStrategyPageOpen(false);
                             }}
                             onToggleTab={handleToggleTab}
-                            strategies={dashboard_strategies}
                             tabOrder={tab_order}
                             visibleTabs={visible_tabs}
                         />

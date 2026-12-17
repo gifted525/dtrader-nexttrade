@@ -71,7 +71,11 @@ body.theme--dark {
         border: none;
         max-width: 100%;
         width: 100%;
-        padding-inline-end: 0;
+        padding-inline-end: 28.2rem;
+
+        @include mobile-or-tablet-screen {
+            padding-inline-end: 0;
+        }
 
         &.no-scroll {
             overflow: hidden;
@@ -257,6 +261,26 @@ body.theme--dark {
         &--hidden {
             display: none;
         }
+    }
+}
+
+// Keep the draggable Tab Navigator physically joined to the tab-list border.
+.main__container > .strategy-navigator {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 27rem;
+    height: 100%;
+    padding: 0;
+
+    .strategy-navigator__frame {
+        min-height: 100%;
+        border-start-start-radius: 0;
+        border-start-end-radius: 1.8rem;
+    }
+
+    @include mobile-or-tablet-screen {
+        display: none;
     }
 }
 
