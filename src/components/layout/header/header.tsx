@@ -119,6 +119,10 @@ const AppHeader = observer(() => {
         window.dispatchEvent(new CustomEvent('nexttrade:open-strategies'));
     }, []);
 
+    const openSocials = useCallback(() => {
+        window.dispatchEvent(new CustomEvent('nexttrade:open-socials'));
+    }, []);
+
     const renderAccountSection = useCallback(
         (position: 'left' | 'right' = 'right') => {
             // Show account switcher and logout when user is fully authenticated
@@ -229,6 +233,14 @@ const AppHeader = observer(() => {
                 <Wrapper variant='left'>
                     <MobileMenu onLogout={handleLogout} onOpenStrategies={openStrategies} />
                     <AppLogo />
+                    <button
+                        aria-label='Open social platforms'
+                        className='app-header__social-button'
+                        onClick={openSocials}
+                        type='button'
+                    >
+                        📣
+                    </button>
                     {isDesktop && (
                         <button
                             aria-label='Open Strategies'

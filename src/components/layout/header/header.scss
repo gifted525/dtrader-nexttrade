@@ -2,6 +2,7 @@
 @use 'components/shared/styles/mixins' as *;
 
 .app-header {
+    &__social-button,
     &__strategies-button {
         display: inline-flex;
         align-items: center;
@@ -22,6 +23,11 @@
             border-color: var(--brand-secondary);
             outline: none;
         }
+    }
+
+    &__social-button {
+        margin-inline-start: 0.4rem;
+        font-size: 1.5rem;
     }
 
     &__account-settings {

@@ -49,6 +49,7 @@ import FreeBots from './free-bots';
 import ManualTrading from '../manual-trading/manual-trading';
 import CopyTrading from '../copy-trading/copy-trading';
 import StrategyNavigator from '@/components/strategies/strategy-navigator';
+import SocialLinks from '@/components/social-links/social-links';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -92,6 +93,7 @@ const AppWrapper = observer(() => {
     const [left_tab_shadow, setLeftTabShadow] = useState<boolean>(false);
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
     const [is_strategy_page_open, setIsStrategyPageOpen] = useState(false);
+    const [is_social_page_open, setIsSocialPageOpen] = useState(false);
 
     // Trade type modal state
     const [tradeTypeModalState, setTradeTypeModalState] = useState(getModalState());
@@ -366,8 +368,13 @@ const AppWrapper = observer(() => {
 
     React.useEffect(() => {
         const openStrategies = () => setIsStrategyPageOpen(true);
+        const openSocials = () => setIsSocialPageOpen(true);
         window.addEventListener('nexttrade:open-strategies', openStrategies);
-        return () => window.removeEventListener('nexttrade:open-strategies', openStrategies);
+        window.addEventListener('nexttrade:open-socials', openSocials);
+        return () => {
+            window.removeEventListener('nexttrade:open-strategies', openStrategies);
+            window.removeEventListener('nexttrade:open-socials', openSocials);
+        };
     }, []);
 
     // [AI]
@@ -528,6 +535,14 @@ const AppWrapper = observer(() => {
                             }}
                             strategies={dashboard_strategies}
                         />
+                    </div>
+                </div>
+            )}
+            {is_social_page_open && (
+                <div className='social-links__overlay' role='dialog' aria-modal='true' aria-label='Social platforms'>
+                    <div className='social-links__overlay-backdrop' onClick={() => setIsSocialPageOpen(false)} />
+                    <div className='social-links__overlay-content'>
+                        <SocialLinks compact onClose={() => setIsSocialPageOpen(false)} />
                     </div>
                 </div>
             )}
