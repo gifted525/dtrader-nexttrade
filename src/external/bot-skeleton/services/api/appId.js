@@ -95,12 +95,12 @@ export const generateDerivApiInstance = async (forceNew = false) => {
 
             // Set up close handler to clear instance
             deriv_socket.addEventListener('close', event => {
-                console.log('[DerivAPI] WebSocket connection closed', {
-                    code: event?.code,
-                    reason: event?.reason || 'no close reason',
-                    wasClean: event?.wasClean,
-                });
                 if (derivApiInstance === deriv_api) {
+                    console.log('[DerivAPI] WebSocket connection closed', {
+                        code: event?.code,
+                        reason: event?.reason || 'no close reason',
+                        wasClean: event?.wasClean,
+                    });
                     derivApiInstance = null;
                     currentWebSocketURL = null;
                 }
@@ -112,6 +112,12 @@ export const generateDerivApiInstance = async (forceNew = false) => {
             });
 
             deriv_socket.addEventListener('error', error => {
+                // A forced reconnect intentionally closes the old socket. Its
+                // late error event must not look like a failure of the new one.
+                const isCurrentSocket = derivApiInstance === deriv_api;
+                const isOpenOrConnecting = [WebSocket.CONNECTING, WebSocket.OPEN].includes(deriv_socket.readyState);
+                if (!isCurrentSocket || !isOpenOrConnecting) return;
+
                 console.error('[DerivAPI] WebSocket connection error', {
                     url: redactWebSocketURL(wsURL),
                     event: error?.type || 'error',

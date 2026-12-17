@@ -65,6 +65,13 @@ class APIBase {
     active_symbols_promise: Promise<any[] | undefined> | null = null;
     common_store: CommonStore | undefined;
     reconnection_attempts: number = 0;
+    reconnect_promise: Promise<void> | null = null;
+
+    // Keep stable callback references so forced reconnects can remove the old
+    // listeners. Binding inline creates a new function and leaves stale
+    // listeners attached to retired sockets.
+    socket_open_handler = () => this.onsocketopen();
+    socket_close_handler = () => this.onsocketclose();
 
     // Constants for timeouts - extracted magic numbers for better maintainability
     private readonly ACTIVE_SYMBOLS_TIMEOUT_MS = 20000; // 20 seconds for slower hosted previews
@@ -168,14 +175,14 @@ class APIBase {
                 ApiHelpers.disposeInstance();
                 setConnectionStatus(CONNECTION_STATUS.CLOSED);
                 this.api.disconnect();
-                this.api.connection.removeEventListener('open', this.onsocketopen.bind(this));
-                this.api.connection.removeEventListener('close', this.onsocketclose.bind(this));
+                this.api.connection.removeEventListener('open', this.socket_open_handler);
+                this.api.connection.removeEventListener('close', this.socket_close_handler);
             }
 
             this.api = await generateDerivApiInstance();
 
-            this.api?.connection.addEventListener('open', this.onsocketopen.bind(this));
-            this.api?.connection.addEventListener('close', this.onsocketclose.bind(this));
+            this.api?.connection.addEventListener('open', this.socket_open_handler);
+            this.api?.connection.addEventListener('close', this.socket_close_handler);
 
             // Store the current account ID used for this WebSocket connection
             // This will be used to check if we need to regenerate the connection when the tab becomes active
@@ -239,7 +246,7 @@ class APIBase {
     }
 
     reconnectIfNotConnected = () => {
-        if (this.api?.connection?.readyState && this.api?.connection?.readyState > 1) {
+        if (this.api?.connection?.readyState && this.api.connection.readyState > 1 && !this.reconnect_promise) {
             this.reconnection_attempts += 1;
 
             if (this.reconnection_attempts >= this.MAX_RECONNECTION_ATTEMPTS) {
@@ -258,7 +265,13 @@ class APIBase {
                 localStorage.removeItem('clientAccounts');
             }
 
-            this.init(true);
+            this.reconnect_promise = this.init(true)
+                .catch(error => {
+                    console.warn('[APIBase] Reconnection attempt failed; waiting for the next trigger.', error);
+                })
+                .finally(() => {
+                    this.reconnect_promise = null;
+                });
         }
     };
 

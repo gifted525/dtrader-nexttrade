@@ -3,6 +3,7 @@ import { generateDerivApiInstance } from './appId';
 class ChartAPI {
     api;
     chart_active_symbols = null; // Separate variable for chart-specific symbols
+    socket_close_handler = () => this.onsocketclose();
 
     onsocketclose() {
         this.reconnectIfNotConnected();
@@ -12,10 +13,10 @@ class ChartAPI {
         if (!this.api || force_create_connection) {
             if (this.api?.connection) {
                 this.api.disconnect();
-                this.api.connection.removeEventListener('close', this.onsocketclose.bind(this));
+                this.api.connection.removeEventListener('close', this.socket_close_handler);
             }
             this.api = await generateDerivApiInstance();
-            this.api?.connection.addEventListener('close', this.onsocketclose.bind(this));
+            this.api?.connection.addEventListener('close', this.socket_close_handler);
 
             // Intercept the send method to filter active_symbols responses for chart
             // this.interceptApiCalls();
