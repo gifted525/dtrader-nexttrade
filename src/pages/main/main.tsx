@@ -46,6 +46,7 @@ import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
 import FreeBots from './free-bots';
+import ManualTrading from '../manual-trading/manual-trading';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -82,7 +83,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'chart', 'tutorial'];
+    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'manual_trading', 'chart', 'tutorial'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -376,7 +377,14 @@ const AppWrapper = observer(() => {
                 >
                     <div>
                         {!isDesktop && left_tab_shadow && <span className='tabs-shadow tabs-shadow--left' />}{' '}
-                        <Tabs active_index={active_tab} className='main__tabs' onTabItemClick={handleTabChange} top>
+                        <Tabs
+                            active_index={active_tab}
+                            className='main__tabs'
+                            has_active_line={false}
+                            has_bottom_line={false}
+                            onTabItemClick={handleTabChange}
+                            top
+                        >
                             <div
                                 label={
                                     <>
@@ -425,6 +433,12 @@ const AppWrapper = observer(() => {
                                 id='id-analysis-tool'
                             >
                                 <AnalysisToolContent />
+                            </div>
+                            <div
+                                label={<Localize i18n_default_text='Manual Trading' />}
+                                id='id-manual-trading'
+                            >
+                                <ManualTrading />
                             </div>
                             <div
                                 label={
