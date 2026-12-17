@@ -40,7 +40,7 @@ const AppRoot = () => {
     const [is_loader_complete, setIsLoaderComplete] = useState(false);
 
     useEffect(() => {
-        const loaderTimer = setTimeout(() => setIsLoaderComplete(true), 4000);
+        const loaderTimer = setTimeout(() => setIsLoaderComplete(true), 2500);
         return () => clearTimeout(loaderTimer);
     }, []);
 

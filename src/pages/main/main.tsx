@@ -555,17 +555,6 @@ const AppWrapper = observer(() => {
                         </Tabs>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                     </div>
-                    {isDesktop && (
-                        <StrategyNavigator
-                            activeTab={active_tab}
-                            onMoveTab={handleMoveTab}
-                            onSelectTab={handleTabChange}
-                            onToggleTab={handleToggleTab}
-                            strategies={dashboard_strategies}
-                            tabOrder={tab_order}
-                            visibleTabs={visible_tabs}
-                        />
-                    )}
                 </div>
             </div>
             {is_strategy_page_open && (
