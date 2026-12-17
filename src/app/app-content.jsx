@@ -25,6 +25,9 @@ import Main from '../pages/main';
 import './app.scss';
 import '../components/bot-notification/bot-notification.scss';
 
+const ACTIVE_SYMBOLS_UI_TIMEOUT_MS = 8000;
+const API_UI_READY_TIMEOUT_MS = 5000;
+
 // App Builder live-preview branding listener. Mounted only in the preview deployment
 // (NEXT_PUBLIC_APP_BUILD === 'true'); the inline check is constant-folded by rsbuild so
 // the import — and all of src/preview/ — is dead-code-eliminated from standalone partner
@@ -84,6 +87,16 @@ const AppContent = observer(() => {
         }
     }, [common, connectionStatus]);
 
+    useEffect(() => {
+        const fallbackId = setTimeout(() => {
+            // Live ticks are optional for the initial shell. The API layer keeps
+            // its reconnect path active while the dashboard and builder render.
+            setIsApiInitialized(true);
+        }, API_UI_READY_TIMEOUT_MS);
+
+        return () => clearTimeout(fallbackId);
+    }, []);
+
     const { current_language } = common;
     const html = document.documentElement;
     React.useEffect(() => {
@@ -141,9 +154,17 @@ const AppContent = observer(() => {
         const retrieveActiveSymbols = () => {
             const { active_symbols } = ApiHelpers.instance;
 
-            active_symbols.retrieveActiveSymbols(true).then(() => {
-                setIsLoading(false);
-            });
+            const retrieval = active_symbols.retrieveActiveSymbols(true);
+            const uiFallback = new Promise(resolve => setTimeout(resolve, ACTIVE_SYMBOLS_UI_TIMEOUT_MS));
+
+            // Deriv market data can be temporarily unavailable in an unauthenticated
+            // hosted Preview. Keep the product shell usable while the API layer retries.
+            Promise.race([retrieval, uiFallback])
+                .then(() => setIsLoading(false))
+                .catch(error => {
+                    console.warn('[AppContent] Active symbols unavailable; continuing with the app shell.', error);
+                    setIsLoading(false);
+                });
         };
 
         if (ApiHelpers?.instance?.active_symbols) {

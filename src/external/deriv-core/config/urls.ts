@@ -23,6 +23,14 @@ const URLS = {
   },
 } as const;
 
+function withAppId(url: string): string {
+  const appId = process.env.NEXT_PUBLIC_DERIV_APP_ID;
+  if (!appId) return url;
+
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}app_id=${encodeURIComponent(appId)}`;
+}
+
 export function getAuthBaseUrl(): string {
   return URLS[getEnv()].authBase;
 }
@@ -32,7 +40,7 @@ export function getApiBaseUrl(): string {
 }
 
 export function getPublicWsUrl(): string {
-  return URLS[getEnv()].publicWs;
+  return withAppId(URLS[getEnv()].publicWs);
 }
 
 /**

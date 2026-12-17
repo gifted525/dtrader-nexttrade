@@ -25,10 +25,20 @@ export const STAGING_DOMAINS = {
     COM: brandConfig.platform.hostname.staging.com,
 } as const;
 
+const buildPublicWebSocketURL = (baseURL: string) => {
+    const websocketURL = baseURL.replace(/^https:/, 'wss:');
+    const appId = process.env.NEXT_PUBLIC_DERIV_APP_ID;
+
+    if (!appId) return websocketURL;
+
+    const separator = websocketURL.includes('?') ? '&' : '?';
+    return `${websocketURL}${separator}app_id=${encodeURIComponent(appId)}`;
+};
+
 // WebSocket server URLs
 export const WS_SERVERS = {
-    STAGING: `${brandConfig.platform.derivws.url.staging}options/ws/public`,
-    PRODUCTION: `${brandConfig.platform.derivws.url.production}options/ws/public`,
+    STAGING: buildPublicWebSocketURL(`${brandConfig.platform.derivws.url.staging}options/ws/public`),
+    PRODUCTION: buildPublicWebSocketURL(`${brandConfig.platform.derivws.url.production}options/ws/public`),
 } as const;
 
 // =============================================================================
