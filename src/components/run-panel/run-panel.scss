@@ -36,23 +36,42 @@
     }
 
     &__tile {
-        @include flex-center;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        min-height: 5.6rem;
+        margin: 0.35rem;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid var(--general-section-1);
+        border-radius: 0.8rem;
+        background: var(--general-main-1);
+        box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
 
-        flex-direction: column;
-        height: 100%;
+        &-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 2.5rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.7rem;
+            background: linear-gradient(135deg, rgb(126 80 255 / 18%), rgb(25 185 170 / 16%));
+            font-size: 1.35rem;
+        }
+
+        &-copy { min-width: 0; text-align: left; }
 
         &-title {
-            min-height: 1.8rem;
-            margin-bottom: 4px;
+            min-height: 1.5rem;
+            margin-bottom: 2px;
 
-            @include typeface(--small-center-bold-black, none);
+            @include typeface(--small-left-bold-black, none);
         }
 
         &-content {
-            height: 18px;
-            margin-bottom: 4px;
+            min-height: 18px;
+            margin-bottom: 0;
 
-            @include typeface(--small-center-normal-black, none);
+            @include typeface(--small-left-normal-black, none);
         }
     }
 
@@ -91,7 +110,9 @@
         &--tiles {
             width: 100%;
             display: grid;
-            grid-template: 64px 64px / 1fr 1fr 1fr;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-rows: minmax(5.6rem, auto);
+            padding: 0.4rem 0.7rem 0.8rem;
         }
 
         &-amount {
@@ -111,6 +132,13 @@
         &--mobile {
             width: 100%;
             bottom: 0;
+
+            .run-panel__stat--tiles {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                padding: 0.4rem 0.8rem 0.8rem;
+            }
+
+            .run-panel__tile { margin: 0.25rem; }
         }
     }
 

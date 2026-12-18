@@ -853,3 +853,76 @@
         width: 100%;
     }
 }
+
+// Running trade details use a consistent, high-contrast accent that remains
+// readable for every contract type and does not affect settlement values.
+.dc-contract-card {
+    &__entry-spot,
+    &__exit-spot,
+    &__buy-price,
+    &__take-profit,
+    &__stop-loss {
+        border-radius: 0.6rem;
+        padding: 0.5rem 0.7rem;
+        background: linear-gradient(135deg, rgb(122 74 255 / 12%), rgb(28 205 190 / 10%));
+
+        .dc-contract-card-item__header {
+            color: var(--text-general);
+            font-size: 0.95rem;
+        }
+
+        .dc-contract-card-item__body {
+            color: #6f3cff;
+            font-weight: 700;
+        }
+    }
+}
+
+body.theme--dark .dc-contract-card {
+    &__entry-spot,
+    &__exit-spot,
+    &__buy-price,
+    &__take-profit,
+    &__stop-loss {
+        border-left: 2px solid #9b6bff;
+        background: linear-gradient(135deg, rgb(126 80 255 / 22%), rgb(44 29 86 / 30%));
+
+        .dc-contract-card-item__body { color: #bd9cff; }
+    }
+}
+
+body.theme--light .dc-contract-card {
+    &__entry-spot,
+    &__exit-spot,
+    &__buy-price,
+    &__take-profit,
+    &__stop-loss {
+        border-left: 2px solid #19b9aa;
+        box-shadow: inset 0 0 0 1px rgb(111 60 255 / 10%);
+
+        .dc-contract-card-item__body { color: #6536d8; }
+    }
+}
+
+.dc-contract-type__type-wrapper--sticker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background: linear-gradient(145deg, rgb(126 80 255 / 18%), rgb(25 185 170 / 18%));
+    box-shadow: 0 4px 10px rgb(0 0 0 / 12%);
+    animation: nexttrade-trade-sticker-float 2.4s ease-in-out infinite;
+
+    .category-type { filter: drop-shadow(0 2px 2px rgb(0 0 0 / 18%)); }
+}
+
+@keyframes nexttrade-trade-sticker-float {
+    0%, 100% { transform: rotate(-2deg) translateY(0); }
+    50% { transform: rotate(2deg) translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dc-contract-type__type-wrapper--sticker { animation: none; }
+}

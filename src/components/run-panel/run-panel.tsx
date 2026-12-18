@@ -61,10 +61,13 @@ type TStatisticsInfoModal = {
     toggleStatisticsInfoModal: () => void;
 };
 
-const StatisticsTile = ({ content, contentClassName, title }: TStatisticsTile) => (
+const StatisticsTile = ({ content, contentClassName, icon, title }: TStatisticsTile & { icon: string }) => (
     <div className='run-panel__tile'>
-        <div className='run-panel__tile-title'>{title}</div>
-        <div className={classNames('run-panel__tile-content', contentClassName)}>{content}</div>
+        <div className='run-panel__tile-icon' aria-hidden='true'>{icon}</div>
+        <div className='run-panel__tile-copy'>
+            <div className='run-panel__tile-title'>{title}</div>
+            <div className={classNames('run-panel__tile-content', contentClassName)}>{content}</div>
+        </div>
     </div>
 );
 
@@ -91,19 +94,22 @@ export const StatisticsSummary = ({
         </div>
         <div className='run-panel__stat--tiles'>
             <StatisticsTile
+                icon='💰'
                 title={localize('Total stake')}
                 alignment='top'
                 content={<Money amount={total_stake} currency={currency} show_currency />}
             />
             <StatisticsTile
+                icon='🎯'
                 title={localize('Total payout')}
                 alignment='top'
                 content={<Money amount={total_payout} currency={currency} show_currency />}
             />
-            <StatisticsTile title={localize('No. of runs')} alignment='top' content={number_of_runs} />
-            <StatisticsTile title={localize('Contracts lost')} alignment='bottom' content={lost_contracts} />
-            <StatisticsTile title={localize('Contracts won')} alignment='bottom' content={won_contracts} />
+            <StatisticsTile icon='🔁' title={localize('No. of runs')} alignment='top' content={number_of_runs} />
+            <StatisticsTile icon='📉' title={localize('Contracts lost')} alignment='bottom' content={lost_contracts} />
+            <StatisticsTile icon='📈' title={localize('Contracts won')} alignment='bottom' content={won_contracts} />
             <StatisticsTile
+                icon={total_profit >= 0 ? '💎' : '⚠️'}
                 title={localize('Total profit/loss')}
                 content={<Money amount={total_profit} currency={currency} has_sign show_currency />}
                 alignment='bottom'

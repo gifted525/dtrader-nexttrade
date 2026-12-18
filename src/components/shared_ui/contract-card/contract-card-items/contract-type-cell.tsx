@@ -28,7 +28,7 @@ const ContractTypeCell = ({
 
     return (
         <div className='dc-contract-type'>
-            <div className='dc-contract-type__type-wrapper'>
+            <div className='dc-contract-type__type-wrapper dc-contract-type__type-wrapper--sticker'>
                 <TradeTypeIcon
                     type={is_high_low && !isVanillaContract(type) ? higher_lower_trade_type : type}
                     className='category-type'
