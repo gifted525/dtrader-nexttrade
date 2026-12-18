@@ -178,8 +178,8 @@
         overflow: hidden !important;
 
         @include mobile-or-tablet-screen {
-            .run-panel__stat--mobile { order: 1; }
-            .dc-tabs { order: 2; min-height: 0; }
+            .dc-tabs { order: 1; min-height: 0; }
+            .run-panel__stat--mobile { order: 2; }
         }
 
         .dc-tabs {
@@ -236,6 +236,35 @@
             height: 2.6rem !important;
             min-width: 8rem;
         }
+    }
+}
+
+body.theme--dark .run-panel__stat {
+    .run-panel__tile {
+        border-color: rgb(155 107 255 / 40%);
+    }
+
+    .run-panel__tile-title,
+    .run-panel__tile-content,
+    .run-panel__stat-amount--positive,
+    .run-panel__stat-amount--negative {
+        color: #bd9cff;
+    }
+}
+
+body.theme--light .run-panel__stat {
+    .run-panel__tile {
+        border-color: rgb(25 185 170 / 45%);
+    }
+
+    .run-panel__tile-title,
+    .run-panel__stat-amount--positive,
+    .run-panel__stat-amount--negative {
+        color: #19b9aa;
+    }
+
+    .run-panel__tile-content {
+        color: #6536d8;
     }
 }
 
