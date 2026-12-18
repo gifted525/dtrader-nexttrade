@@ -16,7 +16,6 @@ import AccountSwitcher from './account-switcher';
 import MenuItems from './menu-items';
 import MobileMenu from './mobile-menu';
 import CurrencyConverter from '@/components/currency-converter/currency-converter';
-import VirtualBalance from '@/components/virtual-balance/virtual-balance';
 import './header.scss';
 
 const AppHeader = observer(() => {
@@ -147,7 +146,6 @@ const AppHeader = observer(() => {
                                     <AccountSwitcher activeAccount={activeAccount} />
                                 </div>
                             )}
-                            <VirtualBalance />
                             <CurrencyConverter />
                             <Button
                                 primary
