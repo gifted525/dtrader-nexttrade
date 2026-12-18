@@ -55,6 +55,15 @@ import './main.scss';
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
 const Tutorial = lazy(() => import('../tutorials'));
 
+const normalizeTabIds = (candidate: unknown, fallback: number[], requireAll = false) => {
+    if (!Array.isArray(candidate)) return fallback;
+    const valid = new Set(fallback);
+    const unique = candidate.filter((id): id is number => typeof id === 'number' && valid.has(id));
+    const deduped = unique.filter((id, index) => unique.indexOf(id) === index);
+    const completed = requireAll ? [...deduped, ...fallback.filter(id => !deduped.includes(id))] : deduped;
+    return completed.length ? completed : fallback;
+};
+
 const AppWrapper = observer(() => {
     const { connectionStatus } = useApiBase();
     const { dashboard, load_modal, run_panel, quick_strategy, summary_card, blockly_store } = useStore();
@@ -98,7 +107,7 @@ const AppWrapper = observer(() => {
     const [tab_order, setTabOrder] = useState<number[]>(() => {
         try {
             const saved = JSON.parse(localStorage.getItem('nexttrade:tab-order') || 'null');
-            return Array.isArray(saved) && saved.length === default_tab_order.length ? saved : default_tab_order;
+            return normalizeTabIds(saved, default_tab_order, true);
         } catch {
             return default_tab_order;
         }
@@ -106,7 +115,7 @@ const AppWrapper = observer(() => {
     const [visible_tabs, setVisibleTabs] = useState<number[]>(() => {
         try {
             const saved = JSON.parse(localStorage.getItem('nexttrade:visible-tabs') || 'null');
-            return Array.isArray(saved) && saved.length ? saved : default_tab_order;
+            return normalizeTabIds(saved, default_tab_order);
         } catch {
             return default_tab_order;
         }
@@ -156,7 +165,7 @@ const AppWrapper = observer(() => {
         return Number(hash.indexOf(String(tab_value)));
     };
     const active_hash_tab = GetHashedValue(active_tab);
-    const visible_tab_order = tab_order.filter(tab_id => visible_tabs.includes(tab_id));
+    const visible_tab_order = tab_order.filter(tab_id => visible_tabs.includes(tab_id) && default_tab_order.includes(tab_id));
 
     // Set up modal state change listener
     React.useEffect(() => {
@@ -391,25 +400,21 @@ const AppWrapper = observer(() => {
         [handleTabChange, visible_tab_order]
     );
 
-    const openAnalysisShortcut = React.useCallback(() => {
-        if (!visible_tabs.includes(DBOT_TABS.ANALYSIS_TOOL)) {
-            setVisibleTabs(current => [...current, DBOT_TABS.ANALYSIS_TOOL]);
-        }
-        handleTabChange(DBOT_TABS.ANALYSIS_TOOL);
-    }, [handleTabChange, visible_tabs]);
-
     const handleToggleTab = React.useCallback(
         (tab_id: number) => {
-            if (visible_tabs.includes(tab_id) && visible_tabs.length === 1) return;
-            const next_visible_tabs = visible_tabs.includes(tab_id)
-                ? visible_tabs.filter(id => id !== tab_id)
-                : [...visible_tabs, tab_id];
-            setVisibleTabs(next_visible_tabs);
-            if (active_tab === tab_id && !next_visible_tabs.includes(tab_id)) {
-                handleTabChange(next_visible_tabs[0] ?? 0);
-            }
+            setVisibleTabs(current => {
+                if (current.includes(tab_id) && current.length === 1) return current;
+                const next_visible_tabs = current.includes(tab_id)
+                    ? current.filter(id => id !== tab_id)
+                    : [...current, tab_id];
+                if (active_tab === tab_id && !next_visible_tabs.includes(tab_id)) {
+                    const fallback_tab = tab_order.find(id => next_visible_tabs.includes(id));
+                    handleTabChange(fallback_tab ?? DBOT_TABS.DASHBOARD);
+                }
+                return normalizeTabIds(next_visible_tabs, default_tab_order);
+            });
         },
-        [active_tab, handleTabChange, visible_tabs]
+        [active_tab, default_tab_order, handleTabChange, tab_order]
     );
 
     const handleReorderTabs = React.useCallback((source_tab: number, target_tab: number) => {
@@ -563,9 +568,6 @@ const AppWrapper = observer(() => {
                         </Tabs>
                         {!isDesktop && (
                             <div className='main__mobile-shortcuts' aria-label='Mobile shortcuts'>
-                                <button type='button' onClick={openAnalysisShortcut} className='main__mobile-shortcut'>
-                                    📊 Analysis
-                                </button>
                                 <button
                                     type='button'
                                     onClick={() => setIsStrategyPageOpen(true)}

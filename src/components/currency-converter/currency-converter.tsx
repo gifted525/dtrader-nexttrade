@@ -1,85 +1,45 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
+import { getCurrencyDisplayState, setConversionRates, setDisplayCurrency } from './currency-converter-utils';
 import './currency-converter.scss';
 
+type CurrencyOption = [code: string, label: string, flag: string];
 type RateMap = Record<string, number>;
 
-type CurrencyOption = [code: string, label: string];
-
 const CURRENCIES: CurrencyOption[] = [
-    ['USD', 'United States Dollar'],
-    ['EUR', 'Euro'],
-    ['GBP', 'British Pound'],
-    ['KES', 'Kenyan Shilling'],
-    ['UGX', 'Ugandan Shilling'],
-    ['TZS', 'Tanzanian Shilling'],
-    ['NGN', 'Nigerian Naira'],
-    ['GHS', 'Ghanaian Cedi'],
-    ['ZAR', 'South African Rand'],
-    ['RWF', 'Rwandan Franc'],
-    ['ETB', 'Ethiopian Birr'],
-    ['BWP', 'Botswanan Pula'],
-    ['NAD', 'Namibian Dollar'],
-    ['ZMW', 'Zambian Kwacha'],
-    ['MZN', 'Mozambican Metical'],
-    ['EGP', 'Egyptian Pound'],
-    ['MAD', 'Moroccan Dirham'],
-    ['DZD', 'Algerian Dinar'],
-    ['TND', 'Tunisian Dinar'],
-    ['AED', 'UAE Dirham'],
-    ['SAR', 'Saudi Riyal'],
-    ['INR', 'Indian Rupee'],
-    ['PKR', 'Pakistani Rupee'],
-    ['BDT', 'Bangladeshi Taka'],
-    ['LKR', 'Sri Lankan Rupee'],
-    ['CNY', 'Chinese Yuan'],
-    ['JPY', 'Japanese Yen'],
-    ['KRW', 'South Korean Won'],
-    ['AUD', 'Australian Dollar'],
-    ['CAD', 'Canadian Dollar'],
-    ['CHF', 'Swiss Franc'],
-    ['NZD', 'New Zealand Dollar'],
-    ['SGD', 'Singapore Dollar'],
-    ['HKD', 'Hong Kong Dollar'],
-    ['MYR', 'Malaysian Ringgit'],
-    ['THB', 'Thai Baht'],
-    ['IDR', 'Indonesian Rupiah'],
-    ['PHP', 'Philippine Peso'],
-    ['VND', 'Vietnamese Dong'],
-    ['TRY', 'Turkish Lira'],
-    ['BRL', 'Brazilian Real'],
-    ['MXN', 'Mexican Peso'],
+    ['USD', 'United States Dollar', '🇺🇸'], ['EUR', 'Euro', '🇪🇺'], ['GBP', 'British Pound', '🇬🇧'],
+    ['KES', 'Kenyan Shilling', '🇰🇪'], ['UGX', 'Ugandan Shilling', '🇺🇬'], ['TZS', 'Tanzanian Shilling', '🇹🇿'],
+    ['NGN', 'Nigerian Naira', '🇳🇬'], ['GHS', 'Ghanaian Cedi', '🇬🇭'], ['ZAR', 'South African Rand', '🇿🇦'],
+    ['RWF', 'Rwandan Franc', '🇷🇼'], ['ETB', 'Ethiopian Birr', '🇪🇹'], ['BWP', 'Botswanan Pula', '🇧🇼'],
+    ['ZMW', 'Zambian Kwacha', '🇿🇲'], ['MZN', 'Mozambican Metical', '🇲🇿'], ['EGP', 'Egyptian Pound', '🇪🇬'],
+    ['MAD', 'Moroccan Dirham', '🇲🇦'], ['AED', 'UAE Dirham', '🇦🇪'], ['SAR', 'Saudi Riyal', '🇸🇦'],
+    ['INR', 'Indian Rupee', '🇮🇳'], ['PKR', 'Pakistani Rupee', '🇵🇰'], ['CNY', 'Chinese Yuan', '🇨🇳'],
+    ['JPY', 'Japanese Yen', '🇯🇵'], ['KRW', 'South Korean Won', '🇰🇷'], ['AUD', 'Australian Dollar', '🇦🇺'],
+    ['CAD', 'Canadian Dollar', '🇨🇦'], ['CHF', 'Swiss Franc', '🇨🇭'], ['NZD', 'New Zealand Dollar', '🇳🇿'],
+    ['SGD', 'Singapore Dollar', '🇸🇬'], ['HKD', 'Hong Kong Dollar', '🇭🇰'], ['MYR', 'Malaysian Ringgit', '🇲🇾'],
+    ['THB', 'Thai Baht', '🇹🇭'], ['IDR', 'Indonesian Rupiah', '🇮🇩'], ['PHP', 'Philippine Peso', '🇵🇭'],
+    ['VND', 'Vietnamese Dong', '🇻🇳'], ['TRY', 'Turkish Lira', '🇹🇷'], ['BRL', 'Brazilian Real', '🇧🇷'],
+    ['MXN', 'Mexican Peso', '🇲🇽'],
 ];
 
-const formatValue = (value: number, currency: string) => {
-    try {
-        return new Intl.NumberFormat(undefined, {
-            style: 'currency',
-            currency,
-            maximumFractionDigits: 2,
-        }).format(value);
-    } catch {
-        return `${value.toFixed(2)} ${currency}`;
-    }
-};
-
 const CurrencyConverter = observer(() => {
-    const { client, transactions } = useStore();
+    const { client } = useStore();
     const baseCurrency = client?.currency || 'USD';
-    const [targetCurrency, setTargetCurrency] = React.useState(baseCurrency);
+    const savedTarget = getCurrencyDisplayState().targetCurrency;
+    const [targetCurrency, setTargetCurrency] = React.useState(savedTarget || baseCurrency);
     const [rates, setRates] = React.useState<RateMap>({ [baseCurrency]: 1 });
     const [isOpen, setIsOpen] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
     const [error, setError] = React.useState('');
 
     React.useEffect(() => {
-        setTargetCurrency(current => current || baseCurrency);
+        if (!getCurrencyDisplayState().targetCurrency) setDisplayCurrency(baseCurrency);
         setRates(current => ({ ...current, [baseCurrency]: 1 }));
     }, [baseCurrency]);
 
     React.useEffect(() => {
-        if (!isOpen || rates[targetCurrency]) return;
+        if (!isOpen || targetCurrency === baseCurrency || rates[targetCurrency]) return;
         let cancelled = false;
         setIsLoading(true);
         setError('');
@@ -90,7 +50,9 @@ const CurrencyConverter = observer(() => {
             })
             .then(data => {
                 if (cancelled) return;
-                setRates(current => ({ ...current, ...(data.rates || {}), [baseCurrency]: 1 }));
+                const nextRates = { ...(data.rates || {}), [baseCurrency]: 1 };
+                setRates(nextRates);
+                setConversionRates(baseCurrency, nextRates);
             })
             .catch(() => {
                 if (!cancelled) setError('Live rates are temporarily unavailable.');
@@ -103,66 +65,42 @@ const CurrencyConverter = observer(() => {
         };
     }, [baseCurrency, isOpen, rates, targetCurrency]);
 
-    const statistics = (transactions?.statistics || {}) as {
-        total_stake?: number;
-        total_payout?: number;
-        total_profit?: number;
-    };
     const currencyOptions = CURRENCIES.some(([code]) => code === baseCurrency)
         ? CURRENCIES
-        : ([[baseCurrency, `${baseCurrency} account currency`], ...CURRENCIES] as CurrencyOption[]);
-    const hasRate = targetCurrency === baseCurrency || typeof rates[targetCurrency] === 'number';
-    const rate = hasRate ? rates[targetCurrency] || 1 : 0;
-    const values: Array<[string, number]> = [
-        ['Account balance', Number(client?.balance || 0)],
-        ['Total stake', Number(statistics.total_stake || 0)],
-        ['Total payout', Number(statistics.total_payout || 0)],
-        ['Profit / loss', Number(statistics.total_profit || 0)],
-    ];
+        : ([[baseCurrency, `${baseCurrency} account currency`, '💰'], ...CURRENCIES] as CurrencyOption[]);
+    const selected = currencyOptions.find(([code]) => code === targetCurrency) || currencyOptions[0];
+    const rate = targetCurrency === baseCurrency ? 1 : rates[targetCurrency];
+    const chooseCurrency = (code: string) => {
+        setTargetCurrency(code);
+        setDisplayCurrency(code);
+    };
 
     return (
         <div className='currency-converter'>
-            <button
-                type='button'
-                className='currency-converter__trigger'
-                onClick={() => setIsOpen(current => !current)}
-                aria-expanded={isOpen}
-                aria-label='Open currency converter'
-                title='Currency converter'
-            >
-                <span aria-hidden='true'>💱</span>
-                <span className='currency-converter__trigger-label'>Convert</span>
+            <button type='button' className='currency-converter__trigger' onClick={() => setIsOpen(current => !current)} aria-expanded={isOpen} aria-label='Open currency converter' title='Currency converter'>
+                <span className='currency-converter__trigger-flag' aria-hidden='true'>{selected[2]}</span>
+                <span className='currency-converter__trigger-label'>{targetCurrency}</span>
             </button>
             {isOpen && (
                 <div className='currency-converter__panel' role='dialog' aria-label='Currency converter'>
                     <div className='currency-converter__heading'>
-                        <div>
-                            <strong>Currency converter</strong>
-                            <small>Live conversion from {baseCurrency}</small>
-                        </div>
+                        <div><strong>Currency converter</strong><small>Trades and payouts display in the selected currency</small></div>
                         <button type='button' className='currency-converter__close' onClick={() => setIsOpen(false)} aria-label='Close currency converter'>×</button>
                     </div>
-                    <label className='currency-converter__select-label' htmlFor='nexttrade-target-currency'>Show values in</label>
-                    <select
-                        id='nexttrade-target-currency'
-                        value={targetCurrency}
-                        onChange={event => setTargetCurrency(event.target.value)}
-                    >
-                        {currencyOptions.map(([code, label]) => (
-                            <option value={code} key={code}>{code} — {label}</option>
-                        ))}
-                    </select>
-                    <div className='currency-converter__rate'>1 {baseCurrency} = {isLoading ? '…' : hasRate ? `${rate.toFixed(4)} ${targetCurrency}` : 'Unavailable'}</div>
-                    <div className='currency-converter__values'>
-                        {values.map(([label, value]) => (
-                            <div className='currency-converter__value' key={label}>
-                                <span>{label}</span>
-                                <strong>{hasRate ? formatValue(value * rate, targetCurrency) : '—'}</strong>
-                            </div>
-                        ))}
+                    <div className='currency-converter__selected'>
+                        <span className='currency-converter__flag' aria-hidden='true'>{selected[2]}</span>
+                        <span><strong>{selected[0]}</strong><small>{selected[1]}</small></span>
                     </div>
+                    <label className='currency-converter__select-label' htmlFor='nexttrade-target-currency'>Display currency</label>
+                    <select id='nexttrade-target-currency' value={targetCurrency} onChange={event => chooseCurrency(event.target.value)}>
+                        {currencyOptions.map(([code, label, flag]) => <option value={code} key={code}>{flag} {code} — {label}</option>)}
+                    </select>
+                    <div className='currency-converter__quick' aria-label='Popular currencies'>
+                        {currencyOptions.slice(0, 6).map(([code, , flag]) => <button type='button' key={code} className={code === targetCurrency ? 'currency-converter__quick-item currency-converter__quick-item--active' : 'currency-converter__quick-item'} onClick={() => chooseCurrency(code)}><span className='currency-converter__flag currency-converter__flag--small'>{flag}</span>{code}</button>)}
+                    </div>
+                    <div className='currency-converter__rate'>1 {baseCurrency} = {isLoading ? '…' : typeof rate === 'number' ? `${rate.toFixed(4)} ${targetCurrency}` : 'Unavailable'}</div>
                     {error && <small className='currency-converter__error'>{error}</small>}
-                    <small className='currency-converter__note'>Rates are indicative. Your Deriv account remains in {baseCurrency}.</small>
+                    <small className='currency-converter__note'>Indicative live rates. Trading execution remains in the account currency ({baseCurrency}).</small>
                 </div>
             )}
         </div>

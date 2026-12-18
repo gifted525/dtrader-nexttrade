@@ -2,6 +2,7 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import Dialog from '@/components/shared_ui/dialog';
+import { DBOT_TABS } from '@/constants/bot-contents';
 import { useStore } from '@/hooks/useStore';
 import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
@@ -11,11 +12,12 @@ import ToolbarButton from './toolbar-button';
 import WorkspaceGroup from './workspace-group';
 
 const Toolbar = observer(() => {
-    const { run_panel, toolbar, quick_strategy } = useStore();
+    const { dashboard, run_panel, toolbar, quick_strategy } = useStore();
     const { isDesktop } = useDevice();
     const { is_dialog_open, closeResetDialog, onResetOkButtonClick: onOkButtonClick } = toolbar;
     const { is_running } = run_panel;
     const { setFormVisibility } = quick_strategy;
+    const { setActiveTab } = dashboard;
     const confirm_button_text = is_running ? localize('Yes') : localize('OK');
     const cancel_button_text = is_running ? localize('No') : localize('Cancel');
     const handleQuickStrategyOpen = () => {
@@ -40,7 +42,19 @@ const Toolbar = observer(() => {
                     {isDesktop && <WorkspaceGroup />}
                 </div>
             </div>
-            {!isDesktop && <WorkspaceGroup />}
+            {!isDesktop && (
+                <>
+                    <WorkspaceGroup />
+                    <button
+                        type='button'
+                        className='toolbar__mobile-analysis'
+                        onClick={() => setActiveTab(DBOT_TABS.ANALYSIS_TOOL)}
+                        aria-label={localize('Open Analysis Tool')}
+                    >
+                        📊 Analysis
+                    </button>
+                </>
+            )}
             <Dialog
                 portal_element_id='modal_root'
                 title={localize('Are you sure?')}

@@ -237,14 +237,18 @@ const TradeAnimation = observer(({ className, should_show_overlay }: TTradeAnima
                     {is_paused ? '▶ Resume' : 'Ⅱ Pause'}
                 </button>
             )}
-            <label className={classNames('animation__faster-panel', { 'animation__faster-panel--active': faster_execution })}>
+            <label
+                className={classNames('animation__faster-panel', { 'animation__faster-panel--active': faster_execution })}
+                aria-label={localize('Faster execution')}
+            >
                 <input
                     type='checkbox'
                     checked={faster_execution}
                     onChange={event => toggleFasterExecution(event.target.checked)}
                     disabled={!is_running && is_stop_button_visible}
                 />
-                <span>⚡ Faster execution</span>
+                <span className='animation__faster-icon' aria-hidden='true'>🔘</span>
+                <span className='animation__faster-label'>Faster execution</span>
             </label>
             <div
                 className={classNames('animation__container', className, {
