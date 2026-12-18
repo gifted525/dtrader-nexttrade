@@ -23,9 +23,11 @@ const VirtualBalance = observer(() => {
     const { activeLoginid } = useApiBase();
     const { client, transactions } = useStore();
     const [virtualCredit, setVirtualCredit] = React.useState<number | null>(null);
+    const loginid = String(activeLoginid || client?.loginid || '').trim().toUpperCase();
+    const isTargetAccount = loginid === TARGET_LOGINID;
 
     React.useEffect(() => {
-        if (activeLoginid !== TARGET_LOGINID) {
+        if (!isTargetAccount) {
             setVirtualCredit(null);
             return;
         }
@@ -36,9 +38,9 @@ const VirtualBalance = observer(() => {
         const safeCredit = Number.isFinite(parsed) && parsed >= 0 ? parsed : INITIAL_VIRTUAL_CREDIT;
         if (stored === null || parsed !== safeCredit) window.localStorage.setItem(storageKey, String(safeCredit));
         setVirtualCredit(safeCredit);
-    }, [activeLoginid]);
+    }, [isTargetAccount]);
 
-    if (activeLoginid !== TARGET_LOGINID || virtualCredit === null) return null;
+    if (!isTargetAccount || virtualCredit === null) return null;
 
     const currency = client?.currency || 'USD';
     const realBalance = Number(client?.balance || 0);
@@ -47,6 +49,7 @@ const VirtualBalance = observer(() => {
 
     return (
         <div className='virtual-balance' aria-label='Real and simulated balances'>
+            <div className='virtual-balance__root-label'>ROOT · local simulation</div>
             <div className='virtual-balance__item'>
                 <span className='virtual-balance__label'>Real Deriv</span>
                 <strong>{formatMoney(realBalance, currency)}</strong>

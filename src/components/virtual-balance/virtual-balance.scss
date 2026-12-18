@@ -12,6 +12,17 @@
     background: var(--general-main-1);
     color: var(--text-general);
 
+    &__root-label {
+        position: absolute;
+        inset-inline-start: 0.8rem;
+        bottom: calc(100% + 0.2rem);
+        color: var(--text-less-prominent);
+        font-size: 0.72rem;
+        letter-spacing: 0.04rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
     &__item {
         display: grid;
         gap: 0.1rem;
