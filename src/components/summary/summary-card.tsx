@@ -106,6 +106,7 @@ const SummaryCard = observer(({ contract_info, is_contract_loading, is_bot_runni
                         className={classNames('dc-contract-card', {
                             'dc-contract-card--green': contract_info.profit > 0,
                             'dc-contract-card--red': contract_info.profit < 0,
+                            'dc-contract-card--running': !is_contract_completed,
                         })}
                     >
                         {contract_el}

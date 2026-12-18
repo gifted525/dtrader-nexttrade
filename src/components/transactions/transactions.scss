@@ -173,6 +173,25 @@
                 background-color: var(--state-hover);
             }
         }
+
+        &--live {
+            .transactions__trade-type,
+            .transactions__entry-spot,
+            .transactions__exit-spot,
+            .transactions__stake,
+            .transactions__profit {
+                color: #8d5cff;
+                background: linear-gradient(135deg, rgb(126 80 255 / 12%), rgb(25 185 170 / 8%));
+                border-radius: 0.45rem;
+                animation: nexttrade-live-pulse 2.2s ease-in-out infinite;
+            }
+
+            .transactions__trade-type svg,
+            .transactions__entry-spot svg,
+            .transactions__exit-spot svg {
+                filter: drop-shadow(0 0 3px rgb(141 92 255 / 55%));
+            }
+        }
     }
 
     $grid-items: (
@@ -288,4 +307,37 @@
             }
         }
     }
+}
+
+body.theme--dark .transactions__item--live {
+    .transactions__trade-type,
+    .transactions__entry-spot,
+    .transactions__exit-spot,
+    .transactions__stake,
+    .transactions__profit {
+        color: #c1a5ff;
+        background: linear-gradient(135deg, rgb(126 80 255 / 24%), rgb(47 27 94 / 34%));
+        border-inline-start: 2px solid #9b6bff;
+    }
+}
+
+body.theme--light .transactions__item--live {
+    .transactions__trade-type,
+    .transactions__entry-spot,
+    .transactions__exit-spot,
+    .transactions__stake,
+    .transactions__profit {
+        color: #6536d8;
+        background: linear-gradient(135deg, rgb(25 185 170 / 12%), rgb(126 80 255 / 10%));
+        border-inline-start: 2px solid #19b9aa;
+    }
+}
+
+@keyframes nexttrade-live-pulse {
+    0%, 100% { box-shadow: 0 0 0 rgb(141 92 255 / 0%); }
+    50% { box-shadow: 0 0 8px rgb(141 92 255 / 18%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transactions__item--live > * { animation: none; }
 }

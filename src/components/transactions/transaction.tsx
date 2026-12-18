@@ -170,7 +170,9 @@ const Transaction = ({ contract, active_transaction_id, onClickTransaction }: TT
         >
             <div
                 data-testid='dt_transactions_item'
-                className='transactions__item'
+                className={classNames('transactions__item', {
+                    'transactions__item--live': contract && !contract.is_completed,
+                })}
                 onClick={() => onClickTransaction && onClickTransaction(contract?.transaction_ids?.buy || null)}
             >
                 <div className='transactions__cell transactions__trade-type'>

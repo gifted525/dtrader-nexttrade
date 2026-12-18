@@ -904,6 +904,25 @@ body.theme--light .dc-contract-card {
     }
 }
 
+.dc-contract-card--running {
+    border: 1px solid rgb(141 92 255 / 45%);
+    box-shadow: 0 0 0 1px rgb(141 92 255 / 10%), 0 5px 18px rgb(141 92 255 / 12%);
+
+    &:before {
+        background-image: linear-gradient(to top, rgb(16 19 32 / 0%), rgb(126 80 255 / 24%));
+    }
+}
+
+body.theme--dark .dc-contract-card--running {
+    color: #c1a5ff;
+    background: linear-gradient(145deg, rgb(47 27 94 / 38%), var(--general-main-1));
+}
+
+body.theme--light .dc-contract-card--running {
+    color: #6536d8;
+    background: linear-gradient(145deg, rgb(25 185 170 / 10%), rgb(126 80 255 / 8%));
+}
+
 .dc-contract-type__type-wrapper--sticker {
     display: inline-flex;
     align-items: center;
