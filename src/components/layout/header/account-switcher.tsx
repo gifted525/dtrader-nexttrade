@@ -69,8 +69,8 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
             .sort((a, b) => (a.isActive ? -1 : b.isActive ? 1 : 0));
     }, [accountList, activeLoginid]);
 
-    const resetDemoBalance = useCallback(async () => {
-        if (!isVirtual || !activeLoginid || isResettingDemo) return;
+    const resetDemoBalance = useCallback(async (loginid: string) => {
+        if (!isDemoAccount(loginid) || !loginid || isResettingDemo) return;
 
         setIsResettingDemo(true);
         try {
@@ -84,12 +84,13 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
 
             if (!response.ok) throw new Error(`Demo balance reset failed: ${response.status}`);
             await client?.checkAndRegenerateWebSocket();
+            if (api_base.api?.send) await api_base.api.send({ balance: 1 });
         } catch (error) {
             console.error('[DerivAPI] Unable to reset demo balance:', error);
         } finally {
             setIsResettingDemo(false);
         }
-    }, [activeLoginid, client, isResettingDemo, isVirtual]);
+    }, [client, isResettingDemo]);
 
     if (!activeAccount) return null;
 
@@ -169,20 +170,6 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                         `${balance} ${getCurrencyDisplayCode(currency)}`
                                     )}
                                 </p>
-                                {isVirtual && (
-                                    <button
-                                        type='button'
-                                        className='acc-info__reset-demo'
-                                        onClick={event => {
-                                            event.stopPropagation();
-                                            void resetDemoBalance();
-                                        }}
-                                        disabled={isResettingDemo}
-                                        title={`Reset demo balance to ${RESET_DEMO_BALANCE.toLocaleString()}`}
-                                    >
-                                        {isResettingDemo ? '…' : 'Reset'}
-                                    </button>
-                                )}
                             </div>
                         )}
                     </div>
@@ -227,6 +214,20 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                     <Localize i18n_default_text='No currency assigned' />
                                 )}
                             </Text>
+                            {account.isVirtual && (
+                                <button
+                                    type='button'
+                                    className='acc-dropdown__reset-demo'
+                                    onClick={event => {
+                                        event.stopPropagation();
+                                        void resetDemoBalance(account.loginid);
+                                    }}
+                                    disabled={isResettingDemo}
+                                    title={`Reset demo balance to ${RESET_DEMO_BALANCE.toLocaleString()}`}
+                                >
+                                    {isResettingDemo ? '…' : 'Reset to 10,000'}
+                                </button>
+                            )}
                         </div>
                     ))}
                 </div>

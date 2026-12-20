@@ -18,6 +18,64 @@ type TProposal = {
     longcode?: string;
 };
 
+type TContractOption = { value: string; label: string };
+
+const CONTRACT_OPTIONS: TContractOption[] = [
+    { value: 'CALL', label: 'Rise' },
+    { value: 'PUT', label: 'Fall' },
+    { value: 'CALLE', label: 'Rise Equals' },
+    { value: 'PUTE', label: 'Fall Equals' },
+    { value: 'CALL_BARRIER', label: 'Rise with Barrier' },
+    { value: 'PUT_BARRIER', label: 'Fall with Barrier' },
+    { value: 'ONETOUCH', label: 'Touch' },
+    { value: 'NOTOUCH', label: 'No Touch' },
+    { value: 'EXPIRYRANGE', label: 'Ends Between' },
+    { value: 'EXPIRYMISS', label: 'Ends Outside' },
+    { value: 'EXPIRYRANGEE', label: 'Ends Between (Extended)' },
+    { value: 'RANGE', label: 'Stays Between' },
+    { value: 'UPORDOWN', label: 'Goes Outside' },
+    { value: 'DIGITMATCH', label: 'Matches' },
+    { value: 'DIGITDIFF', label: 'Differs' },
+    { value: 'DIGITEVEN', label: 'Even' },
+    { value: 'DIGITODD', label: 'Odd' },
+    { value: 'DIGITOVER', label: 'Over' },
+    { value: 'DIGITUNDER', label: 'Under' },
+    { value: 'MULTUP', label: 'Multiplier Up' },
+    { value: 'MULTDOWN', label: 'Multiplier Down' },
+    { value: 'TURBOSLONG', label: 'Turbo Long' },
+    { value: 'TURBOSSHORT', label: 'Turbo Short' },
+    { value: 'VANILLALONGCALL', label: 'Vanilla Call' },
+    { value: 'VANILLALONGPUT', label: 'Vanilla Put' },
+    { value: 'ACCU', label: 'Accumulator' },
+    { value: 'ASIANU', label: 'Asian Up' },
+    { value: 'ASIAND', label: 'Asian Down' },
+    { value: 'RESETCALL', label: 'Reset Call' },
+    { value: 'RESETPUT', label: 'Reset Put' },
+    { value: 'TICKHIGH', label: 'High Tick' },
+    { value: 'TICKLOW', label: 'Low Tick' },
+    { value: 'RUNHIGH', label: 'Only Ups' },
+    { value: 'RUNLOW', label: 'Only Downs' },
+    { value: 'CALLSPREAD', label: 'Call Spread' },
+    { value: 'PUTSPREAD', label: 'Put Spread' },
+    { value: 'LBHIGHLOW', label: 'High-Low' },
+    { value: 'LBFLOATCALL', label: 'Close-Low' },
+    { value: 'LBFLOATPUT', label: 'High-Close' },
+];
+
+const DIGIT_CONTRACTS = new Set(['DIGITMATCH', 'DIGITDIFF', 'DIGITOVER', 'DIGITUNDER']);
+const BARRIER_CONTRACTS = new Set([
+    ...DIGIT_CONTRACTS,
+    'ONETOUCH',
+    'NOTOUCH',
+    'EXPIRYRANGE',
+    'EXPIRYMISS',
+    'EXPIRYRANGEE',
+    'RANGE',
+    'UPORDOWN',
+    'CALL_BARRIER',
+    'PUT_BARRIER',
+]);
+
 const FALLBACK_MARKETS: TMarket[] = [
     { symbol: 'R_100', display_name: 'Volatility 100 Index' },
     { symbol: 'R_75', display_name: 'Volatility 75 Index' },
@@ -28,8 +86,10 @@ const FALLBACK_MARKETS: TMarket[] = [
 const ManualTrading = observer(() => {
     const { connectionStatus, isAuthorized, authData } = useApiBase();
     const [symbol, setSymbol] = React.useState('R_100');
-    const [contractType, setContractType] = React.useState<'CALL' | 'PUT'>('CALL');
+    const [contractType, setContractType] = React.useState('CALL');
     const [duration, setDuration] = React.useState('5');
+    const [durationUnit, setDurationUnit] = React.useState('t');
+    const [barrier, setBarrier] = React.useState('5');
     const [stake, setStake] = React.useState('1');
     const [quote, setQuote] = React.useState<number | null>(null);
     const [proposal, setProposal] = React.useState<TProposal | null>(null);
@@ -101,8 +161,9 @@ const ManualTrading = observer(() => {
                     underlying_symbol: symbol,
                     contract_type: contractType,
                     duration: Number(duration),
-                    duration_unit: 't',
+                    duration_unit: durationUnit,
                     basis: 'stake',
+                    ...(BARRIER_CONTRACTS.has(contractType) ? { barrier: Number(barrier) } : {}),
                 },
                 client
             );
@@ -143,6 +204,8 @@ const ManualTrading = observer(() => {
 
     const connectionLabel =
         connectionStatus === CONNECTION_STATUS.OPENED ? 'Connected to NextTrade API' : 'Waiting for Deriv connection';
+    const selectedContract = CONTRACT_OPTIONS.find(option => option.value === contractType);
+    const usesBarrier = BARRIER_CONTRACTS.has(contractType);
 
     return (
         <section className='manual-trading' aria-label='Manual Trading'>
@@ -184,27 +247,26 @@ const ManualTrading = observer(() => {
                     </label>
                     <div className='manual-trading__price-grid'>
                         <div>
-                            <span className='manual-trading__label'>Trade type</span>
-                            <div className='manual-trading__segmented' role='group' aria-label='Trade type'>
-                                <button
-                                    className={contractType === 'CALL' ? 'is-selected is-rise' : ''}
-                                    onClick={() => setContractType('CALL')}
-                                    type='button'
-                                >
-                                    Rise
-                                </button>
-                                <button
-                                    className={contractType === 'PUT' ? 'is-selected is-fall' : ''}
-                                    onClick={() => setContractType('PUT')}
-                                    type='button'
-                                >
-                                    Fall
-                                </button>
-                            </div>
+                            <span className='manual-trading__label'>Contract type</span>
+                            <select
+                                className='manual-trading__contract-select'
+                                aria-label='Contract type'
+                                value={contractType}
+                                onChange={event => {
+                                    setContractType(event.target.value);
+                                    setProposal(null);
+                                }}
+                            >
+                                {CONTRACT_OPTIONS.map(option => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label} ({option.value})
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                         <div className='manual-trading__mini-stat'>
-                            <span>API route</span>
-                            <strong>NextTrade / Deriv</strong>
+                            <span>Selected</span>
+                            <strong>{selectedContract?.label || contractType}</strong>
                         </div>
                     </div>
                 </div>
@@ -213,7 +275,7 @@ const ManualTrading = observer(() => {
                     <div className='manual-trading__card-heading'>
                         <div>
                             <span className='manual-trading__label'>Trade parameters</span>
-                            <h2>Rise / Fall</h2>
+                            <h2>{selectedContract?.label || contractType}</h2>
                         </div>
                         <span className='manual-trading__badge'>DTrader</span>
                     </div>
@@ -222,7 +284,13 @@ const ManualTrading = observer(() => {
                             <span>Duration</span>
                             <div className='manual-trading__input-with-suffix'>
                                 <input min='1' type='number' value={duration} onChange={event => setDuration(event.target.value)} />
-                                <em>ticks</em>
+                                <select value={durationUnit} onChange={event => setDurationUnit(event.target.value)} aria-label='Duration unit'>
+                                    <option value='t'>ticks</option>
+                                    <option value='s'>seconds</option>
+                                    <option value='m'>minutes</option>
+                                    <option value='h'>hours</option>
+                                    <option value='d'>days</option>
+                                </select>
                             </div>
                         </label>
                         <label className='manual-trading__field'>
@@ -232,6 +300,18 @@ const ManualTrading = observer(() => {
                                 <em>{authData?.currency || 'USD'}</em>
                             </div>
                         </label>
+                        {usesBarrier && (
+                            <label className='manual-trading__field'>
+                                <span>Barrier</span>
+                                <input
+                                    type='number'
+                                    min={DIGIT_CONTRACTS.has(contractType) ? '0' : undefined}
+                                    max={DIGIT_CONTRACTS.has(contractType) ? '9' : undefined}
+                                    value={barrier}
+                                    onChange={event => setBarrier(event.target.value)}
+                                />
+                            </label>
+                        )}
                     </div>
                     <div className='manual-trading__payout'>
                         <span>Estimated payout</span>

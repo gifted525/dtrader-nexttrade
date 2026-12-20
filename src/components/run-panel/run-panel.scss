@@ -135,7 +135,7 @@
 
             .run-panel__stat--tiles {
                 display: grid;
-                grid-template: 64px 64px / 1fr 1fr 1fr;
+                grid-template: 52px 52px / 1fr 1fr 1fr;
                 gap: 0;
                 padding: 0;
             }
@@ -145,7 +145,7 @@
                 margin: 0;
                 padding: 0.4rem;
                 border-radius: 0;
-                border-width: 1px 0 0 1px;
+                border: 0;
                 box-shadow: none;
             }
 
@@ -242,7 +242,7 @@
 
 body.theme--dark .run-panel__stat {
     .run-panel__tile {
-        border-color: rgb(155 107 255 / 40%);
+        border: 0;
     }
 
     .run-panel__tile-title,
@@ -255,17 +255,27 @@ body.theme--dark .run-panel__stat {
 
 body.theme--light .run-panel__stat {
     .run-panel__tile {
-        border-color: rgb(25 185 170 / 45%);
+        border: 0;
+        box-shadow: none;
     }
 
     .run-panel__tile-title,
     .run-panel__stat-amount--positive,
     .run-panel__stat-amount--negative {
-        color: #19b9aa;
+        color: #0abab5;
     }
 
     .run-panel__tile-content {
-        color: #6536d8;
+        color: #111827;
+    }
+
+    .run-panel__tile-icon {
+        background: linear-gradient(135deg, rgb(10 186 181 / 22%), rgb(249 115 22 / 24%));
+    }
+
+    .run-panel__stat-amount--positive,
+    .run-panel__stat-amount--negative {
+        color: #f97316;
     }
 }
 

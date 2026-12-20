@@ -22,7 +22,8 @@ export default Engine =>
                     broadcastContract({ accountID: api_base.account_info.loginid, ...contract });
 
                     if (this.isSold) {
-                        this.contractId = '';
+                        this.contractIds = (this.contractIds || []).filter(id => id !== contract.contract_id);
+                        this.contractId = this.contractIds[this.contractIds.length - 1] || '';
                         clearTimeout(this.transaction_recovery_timeout);
                         this.updateTotals(contract);
                         contractStatus({
@@ -31,11 +32,11 @@ export default Engine =>
                             contract,
                         });
 
-                        if (this.afterPromise) {
+                        if (this.afterPromise && this.contractIds.length === 0) {
                             this.afterPromise();
                         }
 
-                        this.store.dispatch(sell());
+                        if (this.contractIds.length === 0) this.store.dispatch(sell());
                     } else {
                         this.store.dispatch(openContractReceived());
                     }
@@ -60,7 +61,7 @@ export default Engine =>
         }
 
         expectedContractId(contractId) {
-            return this.contractId && contractId === this.contractId;
+            return this.contractIds?.includes(contractId) || (this.contractId && contractId === this.contractId);
         }
 
         getSellPrice() {

@@ -23,6 +23,7 @@ interface InputValues {
     duration: number;
     duration_unit: string;
     basis: string;
+    barrier?: number;
 }
 
 interface WebSocket {
@@ -78,7 +79,7 @@ export const requestOptionsProposalForQS = (
     input_values: InputValues,
     ws?: WebSocket | ApiBaseType
 ): Promise<ProposalResponse> => {
-    const { amount, currency, underlying_symbol, contract_type, duration, duration_unit, basis } = input_values;
+    const { amount, currency, underlying_symbol, contract_type, duration, duration_unit, basis, barrier } = input_values;
 
     const proposal_request: OptionsProposalRequest = {
         ...DEFAULT_OPTIONS_PROPOSAL_REQUEST,
@@ -89,6 +90,7 @@ export const requestOptionsProposalForQS = (
         duration,
         duration_unit,
         basis,
+        ...(barrier !== undefined ? { barrier } : {}),
     };
 
     const digit_contracts = [
@@ -100,7 +102,7 @@ export const requestOptionsProposalForQS = (
 
     // Type guard to check if the contract type is one of our digit contracts
     if (digit_contracts.includes(contract_type as any)) {
-        proposal_request.barrier = DEFAULT_DIGIT_BARRIER;
+        proposal_request.barrier = barrier ?? DEFAULT_DIGIT_BARRIER;
     }
 
     // Handle undefined WebSocket case

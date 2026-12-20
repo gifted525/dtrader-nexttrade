@@ -11,15 +11,21 @@ window.Blockly.Blocks.purchase = {
     },
     definition() {
         return {
-            message0: localize('Purchase {{ contract_type }} × {{ count }}', {
+            message0: localize('Purchase {{ contract_type }} Bulk: {{ enabled }} × {{ count }}', {
                 contract_type: '%1',
-                count: '%2',
+                enabled: '%2',
+                count: '%3',
             }),
             args0: [
                 {
                     type: 'field_dropdown',
                     name: 'PURCHASE_LIST',
                     options: [['', '']],
+                },
+                {
+                    type: 'field_checkbox',
+                    name: 'BULK_ENABLED',
+                    checked: false,
                 },
                 {
                     type: 'field_number',
@@ -34,9 +40,7 @@ window.Blockly.Blocks.purchase = {
             colour: window.Blockly.Colours.Special1.colour,
             colourSecondary: window.Blockly.Colours.Special1.colourSecondary,
             colourTertiary: window.Blockly.Colours.Special1.colourTertiary,
-            tooltip: localize(
-                'Choose a requested bulk count from 1 to 10. The current engine keeps one active contract per bot cycle, so larger counts are safely limited to one purchase.'
-            ),
+            tooltip: localize('Turn bulk trading on or off, then choose between 1 and 10 contracts to purchase.'),
             category: window.Blockly.Categories.Before_Purchase,
         };
     },
@@ -98,8 +102,9 @@ window.Blockly.Blocks.purchase = {
 
 window.Blockly.JavaScript.javascriptGenerator.forBlock.purchase = block => {
     const purchaseList = block.getFieldValue('PURCHASE_LIST');
+    const bulkEnabled = block.getFieldValue('BULK_ENABLED') === 'TRUE';
     const bulkCount = Math.min(10, Math.max(1, Number(block.getFieldValue('BULK_COUNT')) || 1));
 
-    const code = `Bot.purchase('${purchaseList}', ${bulkCount});\n`;
+    const code = `Bot.purchase('${purchaseList}', ${bulkCount}, ${bulkEnabled});\n`;
     return code;
 };

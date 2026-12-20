@@ -10,16 +10,8 @@ let purchase_reference;
 
 export default Engine =>
     class Purchase extends Engine {
-        purchase(contract_type, bulk_count = 1) {
-            // This engine tracks one active contractId and one contract lifecycle
-            // at a time. Do not send concurrent buys that would overwrite it.
-            const requestedBulkCount = Math.min(10, Math.max(1, Number(bulk_count) || 1));
-            if (requestedBulkCount > 1) {
-                console.warn(
-                    `[Purchase] Bulk count ${requestedBulkCount} requested for ${contract_type}; ` +
-                        'only one active contract is supported, so one contract will be purchased.'
-                );
-            }
+        purchase(contract_type, bulk_count = 1, bulk_enabled = false) {
+            const requestedBulkCount = bulk_enabled ? Math.min(10, Math.max(1, Number(bulk_count) || 1)) : 1;
 
             // Pause holds the current interpreter step instead of stopping the bot.
             // This keeps the WebSocket/session alive and prevents a new purchase until resume.
@@ -27,7 +19,7 @@ export default Engine =>
                 return new Promise(resolve => {
                     const waitForResume = () => {
                         if (!api_base.is_paused) {
-                            resolve(this.purchase(contract_type, requestedBulkCount));
+                            resolve(this.purchase(contract_type, requestedBulkCount, bulk_enabled));
                             return;
                         }
                         setTimeout(waitForResume, api_base.faster_execution ? 10 : 50);
@@ -41,7 +33,9 @@ export default Engine =>
                 return Promise.resolve();
             }
 
-            const onSuccess = response => {
+            this.contractIds = [];
+
+            const onSuccess = (response, isFirstPurchase) => {
                 // Don't unnecessarily send a forget request for a purchased contract.
                 const { buy } = response;
 
@@ -52,9 +46,10 @@ export default Engine =>
                 });
 
                 this.contractId = buy.contract_id;
-                this.store.dispatch(purchaseSuccessful());
+                this.contractIds.push(buy.contract_id);
+                if (isFirstPurchase) this.store.dispatch(purchaseSuccessful());
 
-                if (this.is_proposal_subscription_required) {
+                if (isFirstPurchase && this.is_proposal_subscription_required) {
                     this.renewProposalsOnPurchase();
                 }
 
@@ -69,6 +64,14 @@ export default Engine =>
                 });
             };
 
+            const executeBulk = action => {
+                let sequence = Promise.resolve();
+                for (let index = 0; index < requestedBulkCount; index += 1) {
+                    sequence = sequence.then(() => doUntilDone(action).then(response => onSuccess(response, index === 0)));
+                }
+                return sequence;
+            };
+
             if (this.is_proposal_subscription_required) {
                 const { id, askPrice } = this.selectProposal(contract_type);
 
@@ -81,8 +84,8 @@ export default Engine =>
                     data: askPrice,
                 });
 
-                if (!this.options.timeMachineEnabled) {
-                    return doUntilDone(action).then(onSuccess);
+                if (!this.options.timeMachineEnabled || requestedBulkCount > 1) {
+                    return executeBulk(action);
                 }
 
                 return recoverFromError(
@@ -105,7 +108,7 @@ export default Engine =>
                     },
                     ['PriceMoved', 'InvalidContractProposal'],
                     delayIndex++
-                ).then(onSuccess);
+                ).then(response => onSuccess(response, true));
             }
             const trade_option = tradeOptionToBuy(contract_type, this.tradeOptions);
             const action = () => api_base.api.send(trade_option);
@@ -117,8 +120,8 @@ export default Engine =>
                 data: this.tradeOptions.amount,
             });
 
-            if (!this.options.timeMachineEnabled) {
-                return doUntilDone(action).then(onSuccess);
+            if (!this.options.timeMachineEnabled || requestedBulkCount > 1) {
+                return executeBulk(action);
             }
 
             return recoverFromError(
@@ -137,7 +140,7 @@ export default Engine =>
                 },
                 ['PriceMoved', 'InvalidContractProposal'],
                 delayIndex++
-            ).then(onSuccess);
+            ).then(response => onSuccess(response, true));
         }
         getPurchaseReference = () => purchase_reference;
         regeneratePurchaseReference = () => {

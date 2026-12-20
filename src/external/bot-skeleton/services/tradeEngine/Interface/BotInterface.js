@@ -8,7 +8,8 @@ const getBotInterface = tradeEngine => {
         init: (...args) => tradeEngine.init(...args),
         start: (...args) => tradeEngine.start(...args),
         stop: (...args) => tradeEngine.stop(...args),
-        purchase: (contract_type, bulk_count = 1) => tradeEngine.purchase(contract_type, bulk_count),
+        purchase: (contract_type, bulk_count = 1, bulk_enabled = false) =>
+            tradeEngine.purchase(contract_type, bulk_count, bulk_enabled),
         getAskPrice: contract_type => Number(getProposal(contract_type, tradeEngine).ask_price),
         getPayout: contract_type => Number(getProposal(contract_type, tradeEngine).payout),
         getPurchaseReference: () => tradeEngine.getPurchaseReference(),
