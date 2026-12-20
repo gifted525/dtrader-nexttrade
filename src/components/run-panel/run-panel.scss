@@ -131,28 +131,29 @@
 
         &--mobile {
             width: 100%;
-            position: static;
-            flex: 0 0 auto;
+            bottom: 0;
 
             .run-panel__stat--tiles {
-                display: flex;
-                flex-direction: column;
-                gap: 0.2rem;
-                padding: 0.4rem 0.8rem 0.8rem;
+                display: grid;
+                grid-template: 64px 64px / 1fr 1fr 1fr;
+                gap: 0;
+                padding: 0;
             }
 
             .run-panel__tile {
-                width: 100%;
-                min-height: 4.2rem;
+                min-height: 0;
                 margin: 0;
-                padding: 0.55rem 0.75rem;
+                padding: 0.4rem;
+                border-radius: 0;
+                border-width: 1px 0 0 1px;
+                box-shadow: none;
             }
 
             .run-panel__tile-icon {
-                flex-basis: 2.15rem;
-                width: 2.15rem;
-                height: 2.15rem;
-                font-size: 1.15rem;
+                flex-basis: 2rem;
+                width: 2rem;
+                height: 2rem;
+                font-size: 1rem;
             }
         }
     }

@@ -216,6 +216,23 @@
         }
     }
 
+    &__reset-demo {
+        background: transparent;
+        border: 1px solid currentColor;
+        border-radius: 0.4rem;
+        color: $color-yellow;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 700;
+        line-height: 1;
+        padding: 0.35rem 0.5rem;
+
+        &:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+    }
+
     &__id {
         pointer-events: none;
         display: flex;

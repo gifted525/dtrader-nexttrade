@@ -11,19 +11,32 @@ window.Blockly.Blocks.purchase = {
     },
     definition() {
         return {
-            message0: localize('Purchase {{ contract_type }}', { contract_type: '%1' }),
+            message0: localize('Purchase {{ contract_type }} × {{ count }}', {
+                contract_type: '%1',
+                count: '%2',
+            }),
             args0: [
                 {
                     type: 'field_dropdown',
                     name: 'PURCHASE_LIST',
                     options: [['', '']],
                 },
+                {
+                    type: 'field_number',
+                    name: 'BULK_COUNT',
+                    value: 1,
+                    min: 1,
+                    max: 10,
+                    precision: 1,
+                },
             ],
             previousStatement: null,
             colour: window.Blockly.Colours.Special1.colour,
             colourSecondary: window.Blockly.Colours.Special1.colourSecondary,
             colourTertiary: window.Blockly.Colours.Special1.colourTertiary,
-            tooltip: localize('This block purchases contract of a specified type.'),
+            tooltip: localize(
+                'Choose a requested bulk count from 1 to 10. The current engine keeps one active contract per bot cycle, so larger counts are safely limited to one purchase.'
+            ),
             category: window.Blockly.Categories.Before_Purchase,
         };
     },
@@ -85,7 +98,8 @@ window.Blockly.Blocks.purchase = {
 
 window.Blockly.JavaScript.javascriptGenerator.forBlock.purchase = block => {
     const purchaseList = block.getFieldValue('PURCHASE_LIST');
+    const bulkCount = Math.min(10, Math.max(1, Number(block.getFieldValue('BULK_COUNT')) || 1));
 
-    const code = `Bot.purchase('${purchaseList}');\n`;
+    const code = `Bot.purchase('${purchaseList}', ${bulkCount});\n`;
     return code;
 };

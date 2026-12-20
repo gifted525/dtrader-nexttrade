@@ -10,14 +10,24 @@ let purchase_reference;
 
 export default Engine =>
     class Purchase extends Engine {
-        purchase(contract_type) {
+        purchase(contract_type, bulk_count = 1) {
+            // This engine tracks one active contractId and one contract lifecycle
+            // at a time. Do not send concurrent buys that would overwrite it.
+            const requestedBulkCount = Math.min(10, Math.max(1, Number(bulk_count) || 1));
+            if (requestedBulkCount > 1) {
+                console.warn(
+                    `[Purchase] Bulk count ${requestedBulkCount} requested for ${contract_type}; ` +
+                        'only one active contract is supported, so one contract will be purchased.'
+                );
+            }
+
             // Pause holds the current interpreter step instead of stopping the bot.
             // This keeps the WebSocket/session alive and prevents a new purchase until resume.
             if (api_base.is_paused) {
                 return new Promise(resolve => {
                     const waitForResume = () => {
                         if (!api_base.is_paused) {
-                            resolve(this.purchase(contract_type));
+                            resolve(this.purchase(contract_type, requestedBulkCount));
                             return;
                         }
                         setTimeout(waitForResume, api_base.faster_execution ? 10 : 50);

@@ -12,14 +12,18 @@ import { TAccountSwitcher } from './common/types';
 import AccountInfoWrapper from './account-info-wrapper';
 import './account-switcher.scss';
 
+const RESET_DEMO_BALANCE = 10000;
+
 const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     const [isOpen, setIsOpen] = useState(false);
+    const [isResettingDemo, setIsResettingDemo] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const { accountList, activeLoginid } = useApiBase();
     const { client, run_panel } = useStore() ?? {};
 
     const is_bot_running = run_panel?.is_running || api_base.is_running;
     const isSingleAccount = !accountList || accountList.length <= 1;
+    const isVirtual = activeAccount?.isVirtual ?? false;
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -65,9 +69,31 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
             .sort((a, b) => (a.isActive ? -1 : b.isActive ? 1 : 0));
     }, [accountList, activeLoginid]);
 
+    const resetDemoBalance = useCallback(async () => {
+        if (!isVirtual || !activeLoginid || isResettingDemo) return;
+
+        setIsResettingDemo(true);
+        try {
+            const response = await fetch(
+                `https://api.derivws.com/trading/v1/options/accounts/${encodeURIComponent(activeLoginid)}/reset-demo-balance`,
+                {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${api_base.token}` },
+                }
+            );
+
+            if (!response.ok) throw new Error(`Demo balance reset failed: ${response.status}`);
+            await client?.checkAndRegenerateWebSocket();
+        } catch (error) {
+            console.error('[DerivAPI] Unable to reset demo balance:', error);
+        } finally {
+            setIsResettingDemo(false);
+        }
+    }, [activeLoginid, client, isResettingDemo, isVirtual]);
+
     if (!activeAccount) return null;
 
-    const { currency, isVirtual, balance } = activeAccount;
+    const { currency, balance } = activeAccount;
     const showChevron = !isSingleAccount && !is_bot_running;
 
     return (
@@ -143,6 +169,20 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                         `${balance} ${getCurrencyDisplayCode(currency)}`
                                     )}
                                 </p>
+                                {isVirtual && (
+                                    <button
+                                        type='button'
+                                        className='acc-info__reset-demo'
+                                        onClick={event => {
+                                            event.stopPropagation();
+                                            void resetDemoBalance();
+                                        }}
+                                        disabled={isResettingDemo}
+                                        title={`Reset demo balance to ${RESET_DEMO_BALANCE.toLocaleString()}`}
+                                    >
+                                        {isResettingDemo ? '…' : 'Reset'}
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>
